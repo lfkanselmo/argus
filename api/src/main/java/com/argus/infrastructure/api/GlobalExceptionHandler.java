@@ -21,7 +21,7 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidProductUrlException.class)
     ResponseEntity<ErrorResponse> handleInvalidUrl(InvalidProductUrlException e) {
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(new ErrorResponse(e.getMessage()));
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(new ErrorResponse(e.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
