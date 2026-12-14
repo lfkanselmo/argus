@@ -113,6 +113,26 @@ class AlertServiceTest {
     }
 
     @Test
+    void noAvisaSiLaConsultaMasRecienteNoFueUnFalloDeLectura() {
+        PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        NotificationPort notificationPort = mock(NotificationPort.class);
+        AlertService alertService =
+                new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
+        when(priceRecordRepository.findRecentByProductId(1L, THRESHOLD + 1))
+                .thenReturn(List.of(
+                        PriceRecord.success(1L, BigDecimal.TEN, NOW),
+                        PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR, NOW),
+                        PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR, NOW),
+                        PriceRecord.success(1L, BigDecimal.TEN, NOW)));
+
+        alertService.checkParseFailureStreak(PRODUCT);
+
+        verify(priceAlertRepository, never()).save(any());
+        verify(notificationPort, never()).notifyParseFailure(any(), any(Integer.class));
+    }
+
+    @Test
     void noAvisaSiTodaviaNoHayHistorialSuficiente() {
         PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
         PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
