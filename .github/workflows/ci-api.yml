@@ -1,0 +1,29 @@
+name: CI api
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ["api/**", ".github/workflows/ci-api.yml"]
+  pull_request:
+    paths: ["api/**", ".github/workflows/ci-api.yml"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - run: ./mvnw -B verify
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f api/docker/Dockerfile -t argus-api:ci api

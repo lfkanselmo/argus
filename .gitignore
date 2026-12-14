@@ -1,0 +1,10 @@
+# Configuración local, nunca versionada
+CLAUDE.md
+AGENTS.md
+.claude/
+
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*.local

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body style="font-family: sans-serif; color: #1a1a1a;">
+<h2 th:text="${productName}">Producto</h2>
+<p>
+  El precio bajó de <strong th:text="${previousPrice}">0</strong> a
+  <strong th:text="${currentPrice}">0</strong>.
+</p>
+<p th:if="${targetPrice != null}">
+  Tu precio objetivo era <strong th:text="${targetPrice}">0</strong>.
+</p>
+<p>
+  <a th:href="${productUrl}" th:text="${productUrl}">Ver producto</a>
+</p>
+</body>
+</html>

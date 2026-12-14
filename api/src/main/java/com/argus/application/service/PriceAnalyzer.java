@@ -1,0 +1,52 @@
+package com.argus.application.service;
+
+import com.argus.domain.model.PriceAlert;
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.Product;
+import com.argus.domain.model.ScrapeStatus;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Optional;
+
+@Component
+public class PriceAnalyzer {
+
+    private final BigDecimal dropThresholdPercent;
+
+    public PriceAnalyzer(@Value("${argus.scraping.price-drop-threshold-percent}") BigDecimal dropThresholdPercent) {
+        this.dropThresholdPercent = dropThresholdPercent;
+    }
+
+    public Optional<PriceAlert> analyze(Product product, Optional<PriceRecord> previous, PriceRecord current) {
+        if (current.status() != ScrapeStatus.OK) {
+            return Optional.empty();
+        }
+
+        boolean belowTarget = isBelowTarget(product, current.price());
+        boolean suddenDrop = previous.map(record -> isSuddenDrop(record.price(), current.price())).orElse(false);
+
+        if (!belowTarget && !suddenDrop) {
+            return Optional.empty();
+        }
+
+        BigDecimal previousPrice = previous.map(PriceRecord::price).orElse(current.price());
+        return Optional.of(PriceAlert.priceDrop(product.id(), previousPrice, current.price()));
+    }
+
+    private boolean isBelowTarget(Product product, BigDecimal currentPrice) {
+        return product.targetPrice() != null && currentPrice.compareTo(product.targetPrice()) <= 0;
+    }
+
+    private boolean isSuddenDrop(BigDecimal previousPrice, BigDecimal currentPrice) {
+        if (previousPrice.signum() <= 0) {
+            return false;
+        }
+        BigDecimal dropPercent = previousPrice.subtract(currentPrice)
+                .divide(previousPrice, 4, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100));
+        return dropPercent.compareTo(dropThresholdPercent) >= 0;
+    }
+}

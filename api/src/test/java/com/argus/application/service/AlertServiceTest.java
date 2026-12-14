@@ -1,0 +1,101 @@
+package com.argus.application.service;
+
+import com.argus.domain.model.PriceAlert;
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.Product;
+import com.argus.domain.model.ScrapeStatus;
+import com.argus.domain.port.NotificationPort;
+import com.argus.domain.port.PriceAlertRepository;
+import com.argus.domain.port.PriceRecordRepository;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class AlertServiceTest {
+
+    private static final int THRESHOLD = 3;
+    private static final Product PRODUCT = new Product(1L, "https://articulo.mercadolibre.cl/MLC-1",
+            "Producto", null, "mercadolibre", true, Instant.now());
+
+    @Test
+    void raisePriceDropPersisteYNotifica() {
+        PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        NotificationPort notificationPort = mock(NotificationPort.class);
+        AlertService alertService = new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
+
+        PriceRecord previous = PriceRecord.success(1L, new BigDecimal("500000"));
+        PriceRecord current = PriceRecord.success(1L, new BigDecimal("400000"));
+        PriceAlert alert = PriceAlert.priceDrop(1L, previous.price(), current.price());
+
+        alertService.raisePriceDrop(PRODUCT, alert, previous, current);
+
+        verify(priceAlertRepository).save(alert);
+        verify(notificationPort).notifyPriceDrop(PRODUCT, previous, current);
+    }
+
+    @Test
+    void avisaExactamenteEnElCicloEnQueLaRachaAlcanzaElUmbral() {
+        PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        NotificationPort notificationPort = mock(NotificationPort.class);
+        AlertService alertService = new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
+
+        List<PriceRecord> rachaFresca = List.of(
+                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
+                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
+                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
+                PriceRecord.success(1L, BigDecimal.TEN));
+        when(priceRecordRepository.findRecentByProductId(1L, THRESHOLD + 1)).thenReturn(rachaFresca);
+
+        alertService.checkParseFailureStreak(PRODUCT);
+
+        verify(priceAlertRepository).save(any());
+        verify(notificationPort).notifyParseFailure(eq(PRODUCT), eq(THRESHOLD));
+    }
+
+    @Test
+    void noAvisaDeNuevoSiLaRachaYaVeniaDesdeAntes() {
+        PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        NotificationPort notificationPort = mock(NotificationPort.class);
+        AlertService alertService = new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
+
+        List<PriceRecord> rachaVieja = List.of(
+                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
+                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
+                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
+                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR));
+        when(priceRecordRepository.findRecentByProductId(1L, THRESHOLD + 1)).thenReturn(rachaVieja);
+
+        alertService.checkParseFailureStreak(PRODUCT);
+
+        verify(priceAlertRepository, never()).save(any());
+        verify(notificationPort, never()).notifyParseFailure(any(), any(Integer.class));
+    }
+
+    @Test
+    void noAvisaSiTodaviaNoHayHistorialSuficiente() {
+        PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        NotificationPort notificationPort = mock(NotificationPort.class);
+        AlertService alertService = new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
+
+        when(priceRecordRepository.findRecentByProductId(1L, THRESHOLD + 1)).thenReturn(List.of(
+                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
+                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR)));
+
+        alertService.checkParseFailureStreak(PRODUCT);
+
+        verify(priceAlertRepository, never()).save(any());
+    }
+}

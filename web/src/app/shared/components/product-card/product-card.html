@@ -1,0 +1,40 @@
+<app-card>
+  <div class="top">
+    <div class="monogram">{{ siteMonogram() }}</div>
+    <span class="site-label">{{ siteLabel() }}</span>
+    <span class="status-pill" [class.paused]="!product().active">
+      {{ product().active ? 'Activo' : 'Pausado' }}
+    </span>
+  </div>
+
+  <p class="name">{{ product().name ?? product().url }}</p>
+
+  <div class="price-row">
+    <span class="price-now">{{ formatPrice(product().lastPrice) }}</span>
+    @if (previousPrice() !== null) {
+      <span class="price-was">{{ formatPrice(previousPrice()) }}</span>
+    }
+    @if (deltaLabel(); as delta) {
+      <span class="delta">{{ delta }}</span>
+    }
+  </div>
+
+  @if (product().targetPrice !== null) {
+    <p class="target">Objetivo: {{ formatPrice(product().targetPrice) }}</p>
+  }
+
+  <div class="foot">
+    <span class="updated">{{ lastCheckedLabel() }}</span>
+    <span class="links">
+      <a class="link" [routerLink]="['/products', product().id]">Historial →</a>
+      <a class="link" [href]="product().url" target="_blank" rel="noopener">Ver producto ↗</a>
+    </span>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="action" (click)="pauseToggle.emit()">
+      {{ product().active ? 'Pausar' : 'Reactivar' }}
+    </button>
+    <button type="button" class="action action-danger" (click)="deleteRequested.emit()">Eliminar</button>
+  </div>
+</app-card>

@@ -1,0 +1,32 @@
+name: CI web
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ["web/**", ".github/workflows/ci-web.yml"]
+  pull_request:
+    paths: ["web/**", ".github/workflows/ci-web.yml"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --no-watch
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f web/docker/Dockerfile -t argus-web:ci web

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body style="font-family: sans-serif; color: #1a1a1a;">
+<h2 th:text="${productName}">Producto</h2>
+<p>
+  Ya van <strong th:text="${consecutiveFailures}">0</strong> corridas seguidas sin poder extraer el
+  precio de este producto. Probablemente MercadoLibre cambió el HTML de la página y hay que
+  revisar los selectores de <code>MercadoLibrePriceExtractor</code>.
+</p>
+<p>
+  <a th:href="${productUrl}" th:text="${productUrl}">Ver producto</a>
+</p>
+</body>
+</html>
