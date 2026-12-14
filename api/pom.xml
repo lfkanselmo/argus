@@ -246,6 +246,10 @@
 						<goals>
 							<goal>prepare-agent</goal>
 						</goals>
+						<configuration>
+							<!-- Sin clean, acumular arrastra datos previos y un jacoco.exec truncado por una ejecución interrumpida rompe el informe -->
+							<append>false</append>
+						</configuration>
 					</execution>
 					<execution>
 						<id>report</id>
