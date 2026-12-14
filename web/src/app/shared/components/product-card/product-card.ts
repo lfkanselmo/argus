@@ -7,28 +7,16 @@ import { Card } from '../card/card';
   selector: 'app-product-card',
   imports: [Card, RouterLink],
   templateUrl: './product-card.html',
-  styleUrl: './product-card.scss'
+  styleUrl: './product-card.scss',
 })
 export class ProductCard {
   product = input.required<Product>();
-  previousPrice = input<number | null>(null);
 
   pauseToggle = output<void>();
   deleteRequested = output<void>();
 
   protected readonly siteMonogram = computed(() => this.buildMonogram(this.product().siteKey));
   protected readonly siteLabel = computed(() => this.buildSiteLabel(this.product().siteKey));
-
-  protected readonly deltaLabel = computed(() => {
-    const previous = this.previousPrice();
-    const current = this.product().lastPrice;
-    if (previous == null || current == null || previous === 0) {
-      return null;
-    }
-    const percent = ((current - previous) / previous) * 100;
-    const rounded = Math.abs(percent).toFixed(1).replace('.', ',');
-    return `${percent < 0 ? '−' : '+'}${rounded}%`;
-  });
 
   protected readonly lastCheckedLabel = computed(() => {
     const iso = this.product().lastCheckedAt;

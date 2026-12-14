@@ -11,12 +11,6 @@
 
   <div class="price-row">
     <span class="price-now">{{ formatPrice(product().lastPrice) }}</span>
-    @if (previousPrice() !== null) {
-      <span class="price-was">{{ formatPrice(previousPrice()) }}</span>
-    }
-    @if (deltaLabel(); as delta) {
-      <span class="delta">{{ delta }}</span>
-    }
   </div>
 
   @if (product().targetPrice !== null) {
@@ -35,6 +29,8 @@
     <button type="button" class="action" (click)="pauseToggle.emit()">
       {{ product().active ? 'Pausar' : 'Reactivar' }}
     </button>
-    <button type="button" class="action action-danger" (click)="deleteRequested.emit()">Eliminar</button>
+    <button type="button" class="action action-danger" (click)="deleteRequested.emit()">
+      Eliminar
+    </button>
   </div>
 </app-card>
