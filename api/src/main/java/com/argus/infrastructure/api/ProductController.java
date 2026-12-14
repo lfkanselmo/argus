@@ -73,16 +73,7 @@ class ProductController {
 
     @PatchMapping("/{id}")
     ProductResponse update(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest request) {
-        Product product = productCommandService.findById(id);
-        if (request.targetPrice() != null) {
-            product = productCommandService.updateTargetPrice(id, request.targetPrice());
-        }
-        if (Boolean.FALSE.equals(request.active())) {
-            product = productCommandService.pause(id);
-        }
-        if (Boolean.TRUE.equals(request.active())) {
-            product = productCommandService.resume(id);
-        }
+        Product product = productCommandService.update(id, request);
         return toResponse(product);
     }
 

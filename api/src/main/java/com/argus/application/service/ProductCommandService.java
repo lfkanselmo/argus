@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.argus.application.dto.UpdateProductRequest;
 import com.argus.domain.exception.ProductNotFoundException;
 import com.argus.domain.model.Product;
 import com.argus.domain.port.ProductRepository;
@@ -37,16 +38,16 @@ public class ProductCommandService {
         return productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
     }
 
-    public Product updateTargetPrice(Long id, BigDecimal targetPrice) {
-        return productRepository.save(findById(id).withTargetPrice(targetPrice));
-    }
-
-    public Product pause(Long id) {
-        return productRepository.save(findById(id).paused());
-    }
-
-    public Product resume(Long id) {
-        return productRepository.save(findById(id).resumed());
+    public Product update(Long id, UpdateProductRequest changes) {
+        Product current = findById(id);
+        Product updated = current;
+        if (changes.targetPrice() != null) {
+            updated = updated.withTargetPrice(changes.targetPrice());
+        }
+        if (changes.active() != null) {
+            updated = changes.active() ? updated.resumed() : updated.paused();
+        }
+        return updated.equals(current) ? current : productRepository.save(updated);
     }
 
     public void delete(Long id) {
