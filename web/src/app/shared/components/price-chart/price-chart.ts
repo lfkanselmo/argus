@@ -1,4 +1,12 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { LineChart } from 'echarts/charts';
 import { GridComponent, MarkLineComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
@@ -9,39 +17,40 @@ echarts.use([LineChart, GridComponent, TooltipComponent, MarkLineComponent, Canv
 
 @Component({
   selector: 'app-price-chart',
-  template: '<div class="chart" #chartEl></div>',
-  styleUrl: './price-chart.scss'
+  template: '',
+  styleUrl: './price-chart.scss',
 })
 export class PriceChart {
   history = input.required<PriceHistoryPoint[]>();
   targetPrice = input<number | null>(null);
 
-  private readonly chartEl = viewChild.required<ElementRef<HTMLDivElement>>('chartEl');
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
   private chart?: echarts.ECharts;
-  private readonly resizeHandler = () => this.chart?.resize();
 
   constructor() {
     afterNextRender(() => {
-      this.chart = echarts.init(this.chartEl().nativeElement);
-      this.applyOption();
-      window.addEventListener('resize', this.resizeHandler);
+      const chart = echarts.init(this.host.nativeElement);
+      const resize = () => chart.resize();
+      window.addEventListener('resize', resize);
+      this.destroyRef.onDestroy(() => {
+        window.removeEventListener('resize', resize);
+        chart.dispose();
+      });
+      this.chart = chart;
+      this.applyOption(chart);
     });
 
     effect(() => {
       this.history();
       this.targetPrice();
       if (this.chart) {
-        this.applyOption();
+        this.applyOption(this.chart);
       }
-    });
-
-    inject(DestroyRef).onDestroy(() => {
-      window.removeEventListener('resize', this.resizeHandler);
-      this.chart?.dispose();
     });
   }
 
-  private applyOption(): void {
+  private applyOption(chart: echarts.ECharts): void {
     const style = getComputedStyle(document.documentElement);
     const token = (name: string) => style.getPropertyValue(name).trim();
 
@@ -51,24 +60,25 @@ export class PriceChart {
 
     const target = this.targetPrice();
 
-    this.chart?.setOption(
+    chart.setOption(
       {
         textStyle: { fontFamily: token('--font-body') },
         grid: { left: 56, right: 24, top: 24, bottom: 32 },
         xAxis: {
           type: 'time',
           axisLine: { lineStyle: { color: token('--color-border') } },
-          axisLabel: { color: token('--color-text-muted') }
+          axisLabel: { color: token('--color-text-muted') },
         },
         yAxis: {
           type: 'value',
           axisLine: { show: false },
           splitLine: { lineStyle: { color: token('--color-border') } },
-          axisLabel: { color: token('--color-text-muted') }
+          axisLabel: { color: token('--color-text-muted') },
         },
         tooltip: {
           trigger: 'axis',
-          valueFormatter: (value: number | string) => '$' + new Intl.NumberFormat('es-CO').format(Number(value))
+          valueFormatter: (value: number | string) =>
+            '$' + new Intl.NumberFormat('es-CO').format(Number(value)),
         },
         series: [
           {
@@ -86,13 +96,13 @@ export class PriceChart {
                     silent: true,
                     lineStyle: { color: token('--color-accent'), type: 'dashed' },
                     label: { color: token('--color-accent'), formatter: 'Objetivo' },
-                    data: [{ yAxis: target }]
+                    data: [{ yAxis: target }],
                   }
-                : undefined
-          }
-        ]
+                : undefined,
+          },
+        ],
       },
-      true
+      true,
     );
   }
 }
