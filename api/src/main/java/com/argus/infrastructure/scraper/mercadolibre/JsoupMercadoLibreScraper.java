@@ -1,7 +1,9 @@
 package com.argus.infrastructure.scraper.mercadolibre;
 
 import java.net.URI;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import org.jsoup.Jsoup;
@@ -33,16 +35,19 @@ public class JsoupMercadoLibreScraper implements PriceScraperPort {
     private final WebClient webClient;
     private final MercadoLibrePriceExtractor priceExtractor;
     private final ResilientHttpClient resilientHttpClient;
+    private final Clock clock;
 
     public JsoupMercadoLibreScraper(
             WebClient.Builder webClientBuilder,
             MercadoLibrePriceExtractor priceExtractor,
-            ResilientHttpClient resilientHttpClient) {
+            ResilientHttpClient resilientHttpClient,
+            Clock clock) {
         this.webClient = webClientBuilder
                 .defaultHeader(HttpHeaders.USER_AGENT, "ArgusPriceTracker/1.0 (+uso personal, seguimiento de precios)")
                 .build();
         this.priceExtractor = priceExtractor;
         this.resilientHttpClient = resilientHttpClient;
+        this.clock = clock;
     }
 
     @Override
@@ -62,14 +67,15 @@ public class JsoupMercadoLibreScraper implements PriceScraperPort {
         try {
             html = resilientHttpClient.fetch(SITE_KEY, () -> downloadHtml(product.url()));
         } catch (Exception e) {
-            return PriceRecord.failure(product.id(), ScrapeStatus.NETWORK_ERROR);
+            return PriceRecord.failure(product.id(), ScrapeStatus.NETWORK_ERROR, Instant.now(clock));
         }
 
+        Instant scrapedAt = Instant.now(clock);
         Document document = Jsoup.parse(html, product.url());
         return priceExtractor
                 .extractPrice(document)
-                .map(price -> PriceRecord.success(product.id(), price))
-                .orElseGet(() -> PriceRecord.failure(product.id(), ScrapeStatus.PARSE_ERROR));
+                .map(price -> PriceRecord.success(product.id(), price, scrapedAt))
+                .orElseGet(() -> PriceRecord.failure(product.id(), ScrapeStatus.PARSE_ERROR, scrapedAt));
     }
 
     private String downloadHtml(String url) {

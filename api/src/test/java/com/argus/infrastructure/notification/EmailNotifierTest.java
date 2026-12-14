@@ -24,6 +24,8 @@ import static org.mockito.Mockito.when;
 
 class EmailNotifierTest {
 
+    private static final Instant NOW = Instant.parse("2026-01-01T12:00:00Z");
+
     private static final Product PRODUCT = new Product(
             1L,
             "https://articulo.mercadolibre.cl/MLC-1",
@@ -31,7 +33,7 @@ class EmailNotifierTest {
             new BigDecimal("400000"),
             "mercadolibre",
             true,
-            Instant.now());
+            NOW);
 
     private JavaMailSender mailSender;
     private SpringTemplateEngine templateEngine;
@@ -55,8 +57,8 @@ class EmailNotifierTest {
 
         notifier.notifyPriceDrop(
                 PRODUCT,
-                PriceRecord.success(1L, new BigDecimal("450000")),
-                PriceRecord.success(1L, new BigDecimal("380000")));
+                PriceRecord.success(1L, new BigDecimal("450000"), NOW),
+                PriceRecord.success(1L, new BigDecimal("380000"), NOW));
 
         verify(mailSender).send(any(MimeMessage.class));
     }
@@ -76,8 +78,8 @@ class EmailNotifierTest {
 
         notifier.notifyPriceDrop(
                 PRODUCT,
-                PriceRecord.success(1L, new BigDecimal("450000")),
-                PriceRecord.success(1L, new BigDecimal("380000")));
+                PriceRecord.success(1L, new BigDecimal("450000"), NOW),
+                PriceRecord.success(1L, new BigDecimal("380000"), NOW));
 
         verify(mailSender, never()).send(any(MimeMessage.class));
     }

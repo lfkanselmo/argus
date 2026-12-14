@@ -43,7 +43,8 @@ public class AlertService {
         if (!isFreshParseFailureStreak(recentDesc)) {
             return;
         }
-        priceAlertRepository.save(PriceAlert.parseFailure(product.id()));
+        priceAlertRepository.save(
+                PriceAlert.parseFailure(product.id(), recentDesc.getFirst().scrapedAt()));
         notificationPort.notifyParseFailure(product, parseErrorAlertThreshold);
     }
 

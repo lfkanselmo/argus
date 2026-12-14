@@ -16,8 +16,9 @@ public record Product(
         }
     }
 
-    public static Product newTracking(String url, String name, BigDecimal targetPrice, String siteKey) {
-        return new Product(null, url, name, targetPrice, siteKey, true, Instant.now());
+    public static Product newTracking(
+            String url, String name, BigDecimal targetPrice, String siteKey, Instant createdAt) {
+        return new Product(null, url, name, targetPrice, siteKey, true, createdAt);
     }
 
     public Product withTargetPrice(BigDecimal newTargetPrice) {

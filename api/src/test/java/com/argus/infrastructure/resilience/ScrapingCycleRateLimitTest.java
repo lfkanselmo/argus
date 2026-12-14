@@ -37,6 +37,8 @@ import static org.mockito.Mockito.when;
 
 class ScrapingCycleRateLimitTest {
 
+    private static final Instant NOW = Instant.parse("2026-01-01T12:00:00Z");
+
     private static final String SITE = "tienda";
     private static final int PRODUCTS = 20;
 
@@ -55,9 +57,9 @@ class ScrapingCycleRateLimitTest {
             Product product = invocation.getArgument(0);
             try {
                 httpClient.fetch(SITE, () -> "html");
-                return PriceRecord.success(product.id(), BigDecimal.TEN);
+                return PriceRecord.success(product.id(), BigDecimal.TEN, NOW);
             } catch (RuntimeException e) {
-                return PriceRecord.failure(product.id(), ScrapeStatus.NETWORK_ERROR);
+                return PriceRecord.failure(product.id(), ScrapeStatus.NETWORK_ERROR, NOW);
             }
         });
         ScraperResolver scraperResolver = mock(ScraperResolver.class);

@@ -18,14 +18,14 @@ public record PriceRecord(Long id, Long productId, BigDecimal price, ScrapeStatu
         }
     }
 
-    public static PriceRecord success(Long productId, BigDecimal price) {
-        return new PriceRecord(null, productId, price, ScrapeStatus.OK, Instant.now());
+    public static PriceRecord success(Long productId, BigDecimal price, Instant scrapedAt) {
+        return new PriceRecord(null, productId, price, ScrapeStatus.OK, scrapedAt);
     }
 
-    public static PriceRecord failure(Long productId, ScrapeStatus status) {
+    public static PriceRecord failure(Long productId, ScrapeStatus status, Instant scrapedAt) {
         if (status == ScrapeStatus.OK) {
             throw new IllegalArgumentException("failure() no admite ScrapeStatus.OK");
         }
-        return new PriceRecord(null, productId, null, status, Instant.now());
+        return new PriceRecord(null, productId, null, status, scrapedAt);
     }
 }

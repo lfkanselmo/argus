@@ -30,6 +30,8 @@ import static org.mockito.Mockito.when;
 
 class ScrapingOrchestratorTest {
 
+    private static final Instant NOW = Instant.parse("2026-01-01T12:00:00Z");
+
     private static final long SCRAPE_MILLIS = 20;
 
     @Test
@@ -48,9 +50,9 @@ class ScrapingOrchestratorTest {
 
         PriceScraperPort scraper = mock(PriceScraperPort.class);
         when(scraperResolver.resolve(anyString())).thenReturn(scraper);
-        when(scraper.scrape(ok1)).thenReturn(PriceRecord.success(1L, BigDecimal.TEN));
+        when(scraper.scrape(ok1)).thenReturn(PriceRecord.success(1L, BigDecimal.TEN, NOW));
         when(scraper.scrape(roto)).thenThrow(new RuntimeException("bug inesperado en el scraper"));
-        when(scraper.scrape(ok2)).thenReturn(PriceRecord.success(3L, BigDecimal.TEN));
+        when(scraper.scrape(ok2)).thenReturn(PriceRecord.success(3L, BigDecimal.TEN, NOW));
 
         ScrapingOrchestrator orchestrator = new ScrapingOrchestrator(
                 productRepository, priceRecordRepository, scraperResolver, priceAnalyzer, alertService);
@@ -78,13 +80,13 @@ class ScrapingOrchestratorTest {
                 new BigDecimal("400000"),
                 "mercadolibre",
                 true,
-                Instant.now());
+                NOW);
         when(productRepository.findAllActive()).thenReturn(List.of(tracked));
         when(priceRecordRepository.findLatestValidByProductId(1L)).thenReturn(Optional.empty());
 
         PriceScraperPort scraper = mock(PriceScraperPort.class);
         when(scraperResolver.resolve(anyString())).thenReturn(scraper);
-        when(scraper.scrape(tracked)).thenReturn(PriceRecord.success(1L, new BigDecimal("350000")));
+        when(scraper.scrape(tracked)).thenReturn(PriceRecord.success(1L, new BigDecimal("350000"), NOW));
 
         ScrapingOrchestrator orchestrator = new ScrapingOrchestrator(
                 productRepository, priceRecordRepository, scraperResolver, priceAnalyzer, alertService);
@@ -108,7 +110,7 @@ class ScrapingOrchestratorTest {
 
         PriceScraperPort scraper = mock(PriceScraperPort.class);
         when(scraperResolver.resolve(anyString())).thenReturn(scraper);
-        when(scraper.scrape(tracked)).thenReturn(PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR));
+        when(scraper.scrape(tracked)).thenReturn(PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR, NOW));
 
         ScrapingOrchestrator orchestrator = new ScrapingOrchestrator(
                 productRepository, priceRecordRepository, scraperResolver, priceAnalyzer, alertService);
@@ -156,7 +158,7 @@ class ScrapingOrchestratorTest {
         when(scraper.scrape(any())).thenAnswer(invocation -> {
             Product product = invocation.getArgument(0);
             probe.run(() -> Thread.sleep(SCRAPE_MILLIS));
-            return PriceRecord.success(product.id(), BigDecimal.TEN);
+            return PriceRecord.success(product.id(), BigDecimal.TEN, NOW);
         });
         ScraperResolver scraperResolver = mock(ScraperResolver.class);
         when(scraperResolver.resolve(anyString())).thenReturn(scraper);
@@ -198,6 +200,6 @@ class ScrapingOrchestratorTest {
 
     private static Product product(Long id, String siteKey) {
         return new Product(
-                id, "https://articulo.mercadolibre.cl/MLC-" + id, "Producto " + id, null, siteKey, true, Instant.now());
+                id, "https://articulo.mercadolibre.cl/MLC-" + id, "Producto " + id, null, siteKey, true, NOW);
     }
 }
