@@ -191,7 +191,7 @@ class ProductControllerTest {
     }
 
     @Test
-    void unaActualizacionSinCambiosDevuelveElProductoTalCual() throws Exception {
+    void pedirActivoUnProductoYaActivoLoDejaIgual() throws Exception {
         long id = createProduct(new BigDecimal("20.00"));
 
         mockMvc.perform(patchProduct(id, new UpdateProductRequest(null, true)))
