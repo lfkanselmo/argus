@@ -34,7 +34,7 @@ Imágenes Docker: `api/docker/Dockerfile` y `web/docker/Dockerfile` (Nginx; la U
 ## Cobertura
 
 - Umbral: 100 % de líneas, ramas, funciones y sentencias en `api/` y `web/`, medido por el comando de pruebas.
-- Pendiente: el proyecto aún no mide la cobertura. Se activa en las ramas `chore/calidad-api` y `chore/calidad-web`, que declararán aquí sus exclusiones.
+- Pendiente: el proyecto aún no mide la cobertura. Se activa en las ramas `chore/cobertura-api` y `chore/calidad-web`, que declararán aquí sus exclusiones.
 
 ## Ramas y entornos
 
