@@ -1,13 +1,14 @@
 package com.argus.application.service;
 
-import com.argus.domain.model.PriceRecord;
-import com.argus.domain.model.Product;
-import com.argus.domain.model.ScrapeStatus;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.Product;
+import com.argus.domain.model.ScrapeStatus;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -79,7 +80,13 @@ class PriceAnalyzerTest {
     }
 
     private Product productWithTarget(BigDecimal targetPrice) {
-        return new Product(1L, "https://articulo.mercadolibre.cl/MLC-1", "Producto de prueba",
-                targetPrice, "mercadolibre", true, Instant.now());
+        return new Product(
+                1L,
+                "https://articulo.mercadolibre.cl/MLC-1",
+                "Producto de prueba",
+                targetPrice,
+                "mercadolibre",
+                true,
+                Instant.now());
     }
 }

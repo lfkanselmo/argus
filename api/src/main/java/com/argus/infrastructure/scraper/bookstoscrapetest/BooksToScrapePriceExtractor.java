@@ -1,12 +1,13 @@
 package com.argus.infrastructure.scraper.bookstoscrapetest;
 
-import com.argus.infrastructure.scraper.PriceTextParser;
+import java.math.BigDecimal;
+import java.util.Optional;
+
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.util.Optional;
+import com.argus.infrastructure.scraper.PriceTextParser;
 
 @Component
 public class BooksToScrapePriceExtractor {

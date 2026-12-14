@@ -1,5 +1,11 @@
 package com.argus.application.service;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
 import com.argus.domain.model.PriceAlert;
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.Product;
@@ -7,11 +13,6 @@ import com.argus.domain.model.ScrapeStatus;
 import com.argus.domain.port.NotificationPort;
 import com.argus.domain.port.PriceAlertRepository;
 import com.argus.domain.port.PriceRecordRepository;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -23,15 +24,16 @@ import static org.mockito.Mockito.when;
 class AlertServiceTest {
 
     private static final int THRESHOLD = 3;
-    private static final Product PRODUCT = new Product(1L, "https://articulo.mercadolibre.cl/MLC-1",
-            "Producto", null, "mercadolibre", true, Instant.now());
+    private static final Product PRODUCT = new Product(
+            1L, "https://articulo.mercadolibre.cl/MLC-1", "Producto", null, "mercadolibre", true, Instant.now());
 
     @Test
     void raisePriceDropPersisteYNotifica() {
         PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
         PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
         NotificationPort notificationPort = mock(NotificationPort.class);
-        AlertService alertService = new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
+        AlertService alertService =
+                new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
 
         PriceRecord previous = PriceRecord.success(1L, new BigDecimal("500000"));
         PriceRecord current = PriceRecord.success(1L, new BigDecimal("400000"));
@@ -48,7 +50,8 @@ class AlertServiceTest {
         PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
         PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
         NotificationPort notificationPort = mock(NotificationPort.class);
-        AlertService alertService = new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
+        AlertService alertService =
+                new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
 
         List<PriceRecord> rachaFresca = List.of(
                 PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
@@ -68,7 +71,8 @@ class AlertServiceTest {
         PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
         PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
         NotificationPort notificationPort = mock(NotificationPort.class);
-        AlertService alertService = new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
+        AlertService alertService =
+                new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
 
         List<PriceRecord> rachaVieja = List.of(
                 PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
@@ -88,11 +92,13 @@ class AlertServiceTest {
         PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
         PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
         NotificationPort notificationPort = mock(NotificationPort.class);
-        AlertService alertService = new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
+        AlertService alertService =
+                new AlertService(priceAlertRepository, priceRecordRepository, notificationPort, THRESHOLD);
 
-        when(priceRecordRepository.findRecentByProductId(1L, THRESHOLD + 1)).thenReturn(List.of(
-                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
-                PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR)));
+        when(priceRecordRepository.findRecentByProductId(1L, THRESHOLD + 1))
+                .thenReturn(List.of(
+                        PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR),
+                        PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR)));
 
         alertService.checkParseFailureStreak(PRODUCT);
 

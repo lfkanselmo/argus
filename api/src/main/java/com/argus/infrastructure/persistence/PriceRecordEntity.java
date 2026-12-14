@@ -1,7 +1,8 @@
 package com.argus.infrastructure.persistence;
 
-import com.argus.domain.model.PriceRecord;
-import com.argus.domain.model.ScrapeStatus;
+import java.math.BigDecimal;
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,8 +12,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-import java.math.BigDecimal;
-import java.time.Instant;
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.ScrapeStatus;
 
 @Entity
 @Table(name = "price_records")
@@ -35,8 +36,7 @@ class PriceRecordEntity {
     @Column(name = "scraped_at", nullable = false)
     private Instant scrapedAt;
 
-    protected PriceRecordEntity() {
-    }
+    protected PriceRecordEntity() {}
 
     private PriceRecordEntity(Long id, Long productId, BigDecimal price, ScrapeStatus status, Instant scrapedAt) {
         this.id = id;
@@ -47,8 +47,12 @@ class PriceRecordEntity {
     }
 
     static PriceRecordEntity fromDomain(PriceRecord priceRecord) {
-        return new PriceRecordEntity(priceRecord.id(), priceRecord.productId(), priceRecord.price(),
-                priceRecord.status(), priceRecord.scrapedAt());
+        return new PriceRecordEntity(
+                priceRecord.id(),
+                priceRecord.productId(),
+                priceRecord.price(),
+                priceRecord.status(),
+                priceRecord.scrapedAt());
     }
 
     PriceRecord toDomain() {

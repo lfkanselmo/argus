@@ -1,19 +1,20 @@
 package com.argus.infrastructure.scraper.mercadolibre;
 
-import com.argus.domain.model.PriceRecord;
-import com.argus.domain.model.Product;
-import com.argus.domain.model.ScrapeStatus;
-import com.argus.domain.port.PriceScraperPort;
-import com.argus.infrastructure.resilience.ResilientHttpClient;
+import java.net.URI;
+import java.time.Duration;
+import java.util.List;
+
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.net.URI;
-import java.time.Duration;
-import java.util.List;
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.Product;
+import com.argus.domain.model.ScrapeStatus;
+import com.argus.domain.port.PriceScraperPort;
+import com.argus.infrastructure.resilience.ResilientHttpClient;
 
 @Component
 public class JsoupMercadoLibreScraper implements PriceScraperPort {
@@ -27,15 +28,16 @@ public class JsoupMercadoLibreScraper implements PriceScraperPort {
             "mercadolibre.com.co",
             "mercadolibre.com.pe",
             "mercadolibre.com.uy",
-            "mercadolibre.com"
-    );
+            "mercadolibre.com");
 
     private final WebClient webClient;
     private final MercadoLibrePriceExtractor priceExtractor;
     private final ResilientHttpClient resilientHttpClient;
 
-    public JsoupMercadoLibreScraper(WebClient.Builder webClientBuilder, MercadoLibrePriceExtractor priceExtractor,
-                                     ResilientHttpClient resilientHttpClient) {
+    public JsoupMercadoLibreScraper(
+            WebClient.Builder webClientBuilder,
+            MercadoLibrePriceExtractor priceExtractor,
+            ResilientHttpClient resilientHttpClient) {
         this.webClient = webClientBuilder
                 .defaultHeader(HttpHeaders.USER_AGENT, "ArgusPriceTracker/1.0 (+uso personal, seguimiento de precios)")
                 .build();
@@ -64,13 +66,15 @@ public class JsoupMercadoLibreScraper implements PriceScraperPort {
         }
 
         Document document = Jsoup.parse(html, product.url());
-        return priceExtractor.extractPrice(document)
+        return priceExtractor
+                .extractPrice(document)
                 .map(price -> PriceRecord.success(product.id(), price))
                 .orElseGet(() -> PriceRecord.failure(product.id(), ScrapeStatus.PARSE_ERROR));
     }
 
     private String downloadHtml(String url) {
-        return webClient.get()
+        return webClient
+                .get()
                 .uri(url)
                 .retrieve()
                 .bodyToMono(String.class)

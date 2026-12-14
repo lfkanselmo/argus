@@ -1,10 +1,11 @@
 package com.argus.application.service;
 
-import com.argus.domain.exception.InvalidProductUrlException;
-import com.argus.domain.port.PriceScraperPort;
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
-import java.util.List;
+import com.argus.domain.exception.InvalidProductUrlException;
+import com.argus.domain.port.PriceScraperPort;
 
 @Component
 public class ScraperResolver {

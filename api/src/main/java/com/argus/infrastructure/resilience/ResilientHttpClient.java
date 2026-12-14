@@ -1,14 +1,15 @@
 package com.argus.infrastructure.resilience;
 
+import java.util.function.Supplier;
+
+import org.springframework.stereotype.Component;
+
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.ratelimiter.RateLimiter;
 import io.github.resilience4j.ratelimiter.RateLimiterRegistry;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryRegistry;
-import org.springframework.stereotype.Component;
-
-import java.util.function.Supplier;
 
 @Component
 public class ResilientHttpClient {
@@ -17,9 +18,10 @@ public class ResilientHttpClient {
     private final RetryRegistry retryRegistry;
     private final RateLimiterRegistry rateLimiterRegistry;
 
-    public ResilientHttpClient(CircuitBreakerRegistry circuitBreakerRegistry,
-                                RetryRegistry retryRegistry,
-                                RateLimiterRegistry rateLimiterRegistry) {
+    public ResilientHttpClient(
+            CircuitBreakerRegistry circuitBreakerRegistry,
+            RetryRegistry retryRegistry,
+            RateLimiterRegistry rateLimiterRegistry) {
         this.circuitBreakerRegistry = circuitBreakerRegistry;
         this.retryRegistry = retryRegistry;
         this.rateLimiterRegistry = rateLimiterRegistry;

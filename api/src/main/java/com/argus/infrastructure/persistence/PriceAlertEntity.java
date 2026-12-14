@@ -1,7 +1,8 @@
 package com.argus.infrastructure.persistence;
 
-import com.argus.domain.model.AlertReason;
-import com.argus.domain.model.PriceAlert;
+import java.math.BigDecimal;
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,8 +12,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-import java.math.BigDecimal;
-import java.time.Instant;
+import com.argus.domain.model.AlertReason;
+import com.argus.domain.model.PriceAlert;
 
 @Entity
 @Table(name = "price_alerts")
@@ -38,11 +39,15 @@ class PriceAlertEntity {
     @Column(name = "triggered_at", nullable = false)
     private Instant triggeredAt;
 
-    protected PriceAlertEntity() {
-    }
+    protected PriceAlertEntity() {}
 
-    private PriceAlertEntity(Long id, Long productId, AlertReason reason, BigDecimal previousPrice,
-                              BigDecimal newPrice, Instant triggeredAt) {
+    private PriceAlertEntity(
+            Long id,
+            Long productId,
+            AlertReason reason,
+            BigDecimal previousPrice,
+            BigDecimal newPrice,
+            Instant triggeredAt) {
         this.id = id;
         this.productId = productId;
         this.reason = reason;
@@ -52,8 +57,13 @@ class PriceAlertEntity {
     }
 
     static PriceAlertEntity fromDomain(PriceAlert priceAlert) {
-        return new PriceAlertEntity(priceAlert.id(), priceAlert.productId(), priceAlert.reason(),
-                priceAlert.previousPrice(), priceAlert.newPrice(), priceAlert.triggeredAt());
+        return new PriceAlertEntity(
+                priceAlert.id(),
+                priceAlert.productId(),
+                priceAlert.reason(),
+                priceAlert.previousPrice(),
+                priceAlert.newPrice(),
+                priceAlert.triggeredAt());
     }
 
     PriceAlert toDomain() {

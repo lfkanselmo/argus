@@ -5,14 +5,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 public record Product(
-        Long id,
-        String url,
-        String name,
-        BigDecimal targetPrice,
-        String siteKey,
-        boolean active,
-        Instant createdAt
-) {
+        Long id, String url, String name, BigDecimal targetPrice, String siteKey, boolean active, Instant createdAt) {
 
     public Product {
         Objects.requireNonNull(url, "url no puede ser nulo");

@@ -1,18 +1,19 @@
 package com.argus.infrastructure.scraper.bookstoscrapetest;
 
-import com.argus.domain.model.PriceRecord;
-import com.argus.domain.model.Product;
-import com.argus.domain.model.ScrapeStatus;
-import com.argus.domain.port.PriceScraperPort;
-import com.argus.infrastructure.resilience.ResilientHttpClient;
+import java.net.URI;
+import java.time.Duration;
+
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.net.URI;
-import java.time.Duration;
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.Product;
+import com.argus.domain.model.ScrapeStatus;
+import com.argus.domain.port.PriceScraperPort;
+import com.argus.infrastructure.resilience.ResilientHttpClient;
 
 /**
  * Estrategia de prueba contra books.toscrape.com, un sitio publico construido
@@ -30,8 +31,10 @@ public class BooksToScrapeTestScraper implements PriceScraperPort {
     private final BooksToScrapePriceExtractor priceExtractor;
     private final ResilientHttpClient resilientHttpClient;
 
-    public BooksToScrapeTestScraper(WebClient.Builder webClientBuilder, BooksToScrapePriceExtractor priceExtractor,
-                                     ResilientHttpClient resilientHttpClient) {
+    public BooksToScrapeTestScraper(
+            WebClient.Builder webClientBuilder,
+            BooksToScrapePriceExtractor priceExtractor,
+            ResilientHttpClient resilientHttpClient) {
         this.webClient = webClientBuilder
                 .defaultHeader(HttpHeaders.USER_AGENT, "ArgusPriceTracker/1.0 (+uso personal, seguimiento de precios)")
                 .build();
@@ -60,13 +63,15 @@ public class BooksToScrapeTestScraper implements PriceScraperPort {
         }
 
         Document document = Jsoup.parse(html, product.url());
-        return priceExtractor.extractPrice(document)
+        return priceExtractor
+                .extractPrice(document)
                 .map(price -> PriceRecord.success(product.id(), price))
                 .orElseGet(() -> PriceRecord.failure(product.id(), ScrapeStatus.PARSE_ERROR));
     }
 
     private String downloadHtml(String url) {
-        return webClient.get()
+        return webClient
+                .get()
                 .uri(url)
                 .retrieve()
                 .bodyToMono(String.class)

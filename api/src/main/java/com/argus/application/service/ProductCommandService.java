@@ -1,12 +1,13 @@
 package com.argus.application.service;
 
+import java.math.BigDecimal;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 import com.argus.domain.exception.ProductNotFoundException;
 import com.argus.domain.model.Product;
 import com.argus.domain.port.ProductRepository;
-import org.springframework.stereotype.Service;
-
-import java.math.BigDecimal;
-import java.util.List;
 
 @Service
 public class ProductCommandService {
