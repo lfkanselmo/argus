@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import com.argus.application.dto.UpdateProductRequest;
 import com.argus.domain.exception.ProductNotFoundException;
 import com.argus.domain.model.Product;
 import com.argus.domain.port.PriceScraperPort;
@@ -74,60 +75,54 @@ class ProductCommandServiceTest {
     }
 
     @Test
-    void updateTargetPriceGuardaElProductoConElNuevoPrecioObjetivo() {
+    void updateCambiaPrecioObjetivoYEstadoConUnSoloGuardado() {
+        when(productRepository.findById(7L)).thenReturn(Optional.of(PRODUCT));
+        when(productRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        Product expected = PRODUCT.withTargetPrice(new BigDecimal("15.00")).paused();
+
+        Product updated = service.update(7L, new UpdateProductRequest(new BigDecimal("15.00"), false));
+
+        assertThat(updated).isEqualTo(expected);
+        verify(productRepository).findById(7L);
+        verify(productRepository).save(expected);
+    }
+
+    @Test
+    void updateConSoloPrecioObjetivoConservaElEstado() {
         when(productRepository.findById(7L)).thenReturn(Optional.of(PRODUCT));
         when(productRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Product updated = service.updateTargetPrice(7L, new BigDecimal("15.00"));
+        Product updated = service.update(7L, new UpdateProductRequest(new BigDecimal("15.00"), null));
 
         assertThat(updated).isEqualTo(PRODUCT.withTargetPrice(new BigDecimal("15.00")));
-        verify(productRepository).save(PRODUCT.withTargetPrice(new BigDecimal("15.00")));
     }
 
     @Test
-    void updateTargetPriceDeUnProductoInexistenteNoGuardaNada() {
-        when(productRepository.findById(99L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> service.updateTargetPrice(99L, BigDecimal.TEN))
-                .isInstanceOf(ProductNotFoundException.class);
-        verify(productRepository, never()).save(any());
-    }
-
-    @Test
-    void pauseGuardaElProductoDesactivado() {
-        when(productRepository.findById(7L)).thenReturn(Optional.of(PRODUCT));
-        when(productRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-
-        Product paused = service.pause(7L);
-
-        assertThat(paused.active()).isFalse();
-        verify(productRepository).save(PRODUCT.paused());
-    }
-
-    @Test
-    void pauseDeUnProductoInexistenteNoGuardaNada() {
-        when(productRepository.findById(99L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> service.pause(99L)).isInstanceOf(ProductNotFoundException.class);
-        verify(productRepository, never()).save(any());
-    }
-
-    @Test
-    void resumeGuardaElProductoReactivado() {
+    void updateConActiveTrueReactivaElProductoPausado() {
         when(productRepository.findById(7L)).thenReturn(Optional.of(PRODUCT.paused()));
         when(productRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Product resumed = service.resume(7L);
+        Product updated = service.update(7L, new UpdateProductRequest(null, true));
 
-        assertThat(resumed.active()).isTrue();
-        verify(productRepository).save(PRODUCT);
+        assertThat(updated).isEqualTo(PRODUCT);
     }
 
     @Test
-    void resumeDeUnProductoInexistenteNoGuardaNada() {
+    void updateSinCambiosNoGuardaNada() {
+        when(productRepository.findById(7L)).thenReturn(Optional.of(PRODUCT));
+
+        Product updated = service.update(7L, new UpdateProductRequest(null, true));
+
+        assertThat(updated).isEqualTo(PRODUCT);
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    void updateDeUnProductoInexistenteNoGuardaNada() {
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.resume(99L)).isInstanceOf(ProductNotFoundException.class);
+        assertThatThrownBy(() -> service.update(99L, new UpdateProductRequest(BigDecimal.TEN, false)))
+                .isInstanceOf(ProductNotFoundException.class);
         verify(productRepository, never()).save(any());
     }
 

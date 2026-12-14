@@ -208,6 +208,17 @@ class ProductControllerTest {
     }
 
     @Test
+    void actualizaElPrecioObjetivoYReactivaEnLaMismaPeticion() throws Exception {
+        long id = createProduct(new BigDecimal("20.00"));
+        mockMvc.perform(patchProduct(id, new UpdateProductRequest(null, false)));
+
+        mockMvc.perform(patchProduct(id, new UpdateProductRequest(new BigDecimal("15.50"), true)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.targetPrice").value(15.5))
+                .andExpect(jsonPath("$.active").value(true));
+    }
+
+    @Test
     void pedirActivoUnProductoYaActivoLoDejaIgual() throws Exception {
         long id = createProduct(new BigDecimal("20.00"));
 
