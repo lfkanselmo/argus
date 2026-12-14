@@ -67,15 +67,21 @@ describe('ProductCard', () => {
   });
 
   it('ofrece pausar un producto activo', async () => {
+    const { element } = await renderCard(aProduct());
+
+    expect(element.querySelector('.status-pill')?.textContent?.trim()).toBe('Activo');
+    expect(element.querySelector('.action:not(.action-danger)')?.textContent?.trim()).toBe(
+      'Pausar',
+    );
+  });
+
+  it('avisa cuando se pide pausar o reactivar', async () => {
     const { element, fixture } = await renderCard(aProduct());
     const pauseToggle = vi.fn();
     fixture.componentInstance.pauseToggle.subscribe(pauseToggle);
 
-    const button = element.querySelector<HTMLButtonElement>('.action:not(.action-danger)');
-    button?.click();
+    element.querySelector<HTMLButtonElement>('.action:not(.action-danger)')?.click();
 
-    expect(element.querySelector('.status-pill')?.textContent?.trim()).toBe('Activo');
-    expect(button?.textContent?.trim()).toBe('Pausar');
     expect(pauseToggle).toHaveBeenCalledOnce();
   });
 

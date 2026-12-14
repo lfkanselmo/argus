@@ -37,7 +37,10 @@ describe('ProductsPage', () => {
   function type(label: string, value: string): void {
     const input = Array.from(element.querySelectorAll('app-input-field'))
       .find((field) => field.querySelector('label')?.textContent === label)
-      ?.querySelector('input') as HTMLInputElement;
+      ?.querySelector('input');
+    if (!input) {
+      throw new Error(`No hay ningún campo con la etiqueta "${label}"`);
+    }
     input.value = value;
     input.dispatchEvent(new Event('input'));
   }
@@ -89,21 +92,45 @@ describe('ProductsPage', () => {
     httpMock.expectNone({ method: 'POST', url: PRODUCTS });
   });
 
-  it('crea el producto, lo pone primero y limpia el formulario', async () => {
-    await render([aProduct({ id: 1 })]);
+  async function fillAndSubmitNewProduct(): Promise<void> {
     type('URL del producto', ' https://articulo.mercadolibre.com.co/MCO-2 ');
     type('Nombre (opcional)', ' Casco ');
     type('Precio objetivo (opcional)', '150000');
-
     await submit();
-    expect(element.querySelector('button[type="submit"]')?.textContent?.trim()).toBe('Guardando…');
+  }
+
+  function submitLabel(): string | undefined {
+    return element.querySelector('button[type="submit"]')?.textContent?.trim();
+  }
+
+  it('envía la URL y el nombre sin espacios y el precio objetivo como número', async () => {
+    await render([]);
+
+    await fillAndSubmitNewProduct();
+
     const request = httpMock.expectOne({ method: 'POST', url: PRODUCTS });
     expect(request.request.body).toEqual({
       url: 'https://articulo.mercadolibre.com.co/MCO-2',
       name: 'Casco',
       targetPrice: 150000,
     });
-    request.flush(aProduct({ id: 2, name: 'Casco' }));
+    request.flush(aProduct());
+  });
+
+  it('indica que está guardando mientras espera a la API', async () => {
+    await render([]);
+
+    await fillAndSubmitNewProduct();
+
+    expect(submitLabel()).toBe('Guardando…');
+    httpMock.expectOne({ method: 'POST', url: PRODUCTS }).flush(aProduct());
+  });
+
+  it('pone primero el producto creado y limpia el formulario', async () => {
+    await render([aProduct({ id: 1 })]);
+    await fillAndSubmitNewProduct();
+
+    httpMock.expectOne({ method: 'POST', url: PRODUCTS }).flush(aProduct({ id: 2, name: 'Casco' }));
     await fixture.whenStable();
 
     expect(element.querySelector('app-product-card .name')?.textContent).toBe('Casco');
@@ -112,9 +139,7 @@ describe('ProductsPage', () => {
       '',
       '',
     ]);
-    expect(element.querySelector('button[type="submit"]')?.textContent?.trim()).toBe(
-      'Trackear producto',
-    );
+    expect(submitLabel()).toBe('Trackear producto');
   });
 
   it('crea el producto sin nombre ni precio objetivo si se dejan vacíos', async () => {
