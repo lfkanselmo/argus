@@ -23,7 +23,7 @@ Decisiones de diseño:
 - **Fuentes de precios intercambiables:** cada sitio es un adaptador de `PriceScraperPort` que declara qué URLs admite; `ScraperResolver` elige el adaptador por URL. Hoy hay dos: MercadoLibre (lectura del HTML) y `books.toscrape.com` (sitio de práctica, para la demo). MercadoLibre pasa a su API oficial según [0002 · API oficial de MercadoLibre](decisiones/0002-api-oficial-de-mercadolibre.md).
 - **Ciclo de consulta:** un `@Scheduled` (cada 6 horas por defecto) procesa los productos activos en hilos virtuales: un hilo por sitio, que recorre en serie los productos de ese sitio para que cada uno espere su turno en el limitador en vez de caducar. El fallo de un producto no detiene el resto.
 - **Resiliencia:** cada sitio tiene su limitador de peticiones, reintentos con espera exponencial y circuit breaker (Resilience4j).
-- **Alertas:** el precio cruza a la baja el precio objetivo (una sola vez, no en cada ciclo mientras siga por debajo) o cae de golpe respecto al último precio válido (15 % por defecto), y aviso cuando un producto acumula varios fallos de lectura seguidos. Se guardan y se envían por correo con plantillas Thymeleaf.
+- **Alertas:** cada vez que el precio cruza a la baja el precio objetivo (no en cada ciclo mientras siga por debajo; subir el objetivo por encima del precio actual no avisa, porque no hay cruce y el precio ya se ve en el panel) o cae de golpe respecto al último precio válido (15 % por defecto), y aviso cuando un producto acumula varios fallos de lectura seguidos. Se guardan y se envían por correo con plantillas Thymeleaf.
 
 ## web: por funcionalidades
 
