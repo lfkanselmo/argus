@@ -15,10 +15,13 @@ import org.springframework.test.web.servlet.RequestBuilder;
 import com.argus.TestcontainersConfiguration;
 import com.argus.application.dto.CreateProductRequest;
 import com.argus.application.dto.UpdateProductRequest;
+import com.argus.domain.model.PriceAlert;
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.ScrapeStatus;
+import com.argus.domain.port.PriceAlertRepository;
 import com.argus.domain.port.PriceRecordRepository;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -51,6 +54,9 @@ class ProductControllerTest {
 
     @Autowired
     private PriceRecordRepository priceRecordRepository;
+
+    @Autowired
+    private PriceAlertRepository priceAlertRepository;
 
     @Test
     void creaYLuegoListaElProductoTrackeado() throws Exception {
@@ -222,6 +228,18 @@ class ProductControllerTest {
         mockMvc.perform(delete(PRODUCTS + "/" + id)).andExpect(status().isNoContent());
 
         mockMvc.perform(get(PRODUCTS + "/" + id)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void eliminaElProductoJuntoConSuHistorialYSusAlertas() throws Exception {
+        long id = createProduct(null);
+        priceRecordRepository.save(PriceRecord.success(id, BigDecimal.TEN, T1));
+        priceAlertRepository.save(PriceAlert.parseFailure(id, T2));
+
+        mockMvc.perform(delete(PRODUCTS + "/" + id)).andExpect(status().isNoContent());
+
+        assertThat(priceRecordRepository.findLatestValidByProductId(id)).isEmpty();
+        assertThat(priceAlertRepository.findByProductId(id)).isEmpty();
     }
 
     private long createProduct(BigDecimal targetPrice) throws Exception {
