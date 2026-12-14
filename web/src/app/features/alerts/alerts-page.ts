@@ -9,7 +9,7 @@ import { ProductService } from '../../core/services/product.service';
   selector: 'app-alerts-page',
   imports: [RouterLink],
   templateUrl: './alerts-page.html',
-  styleUrl: './alerts-page.scss'
+  styleUrl: './alerts-page.scss',
 })
 export class AlertsPage {
   private readonly alertService = inject(AlertService);
@@ -24,17 +24,19 @@ export class AlertsPage {
   constructor() {
     forkJoin({
       alerts: this.alertService.list(),
-      products: this.productService.list()
+      products: this.productService.list(),
     }).subscribe({
       next: ({ alerts, products }) => {
-        this.productNames = new Map(products.map((product) => [product.id, product.name ?? product.url]));
+        this.productNames = new Map(
+          products.map((product) => [product.id, product.name ?? product.url]),
+        );
         this.alerts.set(alerts);
         this.loading.set(false);
       },
       error: () => {
         this.loadError.set('No se pudo cargar el historial de alertas.');
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -51,6 +53,8 @@ export class AlertsPage {
   }
 
   protected formatDate(iso: string): string {
-    return new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+    return new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' }).format(
+      new Date(iso),
+    );
   }
 }

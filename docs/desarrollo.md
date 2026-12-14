@@ -15,7 +15,7 @@ Desde la raíz del repositorio:
 - Comando de formato: `make format`
 - Comando de verificación: `make verify`
 
-`make test` ejecuta `./mvnw verify` en `api/` (formato con Spotless, compilación con `-Xlint:all,-serial -Werror`, pruebas unitarias, de integración y de arquitectura y cobertura con JaCoCo) y Vitest en `web/`. `make verify` añade el lint (Spotless en `api/`; ESLint en `web/`) y la compilación de producción de `web/`. En `api/`, el formato es Palantir Java Format y en `web/`, Prettier; `make format` aplica los dos. La categoría de lint excluida (`serial`) se justifica en el `pom.xml`.
+`make test` ejecuta `./mvnw verify` en `api/` (formato con Spotless, compilación con `-Xlint:all,-serial -Werror`, pruebas unitarias, de integración y de arquitectura y cobertura con JaCoCo) y Vitest en `web/`. `make verify` añade el lint (Spotless en `api/`; ESLint y la comprobación de Prettier en `web/`) y la compilación de producción de `web/`. En `api/`, el formato es Palantir Java Format y en `web/`, Prettier; `make format` aplica los dos. La categoría de lint excluida (`serial`) se justifica en el `pom.xml`.
 
 `web/` ejecuta sus pruebas con `NODE_OPTIONS=--no-experimental-webstorage`: desde Node 25, el `localStorage` propio de Node tapa el de jsdom y queda sin definir.
 
@@ -35,7 +35,7 @@ Imágenes Docker: `api/docker/Dockerfile` y `web/docker/Dockerfile` (Nginx; la U
 
 - Umbral: 100 % de líneas, ramas, funciones y sentencias en `api/` y `web/`, medido por el comando de pruebas.
 - `api/`: JaCoCo (`jacoco:check` en `verify`) exige el 100 % de instrucciones, ramas, líneas y métodos. Exclusión: `ArgusApplication`, solo el arranque de Spring sin lógica.
-- `web/`: pendiente; se activa en la rama `chore/calidad-web`, que declarará aquí sus exclusiones.
+- `web/`: Vitest con `@vitest/coverage-v8` y `coverageThresholds` al 100 % en `angular.json`. Exclusiones: `src/main.ts` y `src/app/app.config.ts` (arranque y registro de proveedores, sin lógica), `src/environments/**` (configuración) y `src/testing/**` (datos de prueba compartidos).
 
 ## Ramas y entornos
 

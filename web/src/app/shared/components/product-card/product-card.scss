@@ -70,23 +70,6 @@
   color: var(--color-text);
 }
 
-.price-was {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  text-decoration: line-through;
-  font-variant-numeric: tabular-nums;
-}
-
-.delta {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-accent-contrast);
-  background: var(--color-accent);
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-}
-
 .target {
   font-size: 0.8rem;
   color: var(--color-text-muted);

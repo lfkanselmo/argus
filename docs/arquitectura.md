@@ -30,7 +30,7 @@ Decisiones de diseño:
 ```
 src/app/core/      configuración, modelos y servicios de la API
 src/app/features/  productos, evolución del precio de un producto y alertas
-src/app/shared/    componentes base (Button, Card, InputField, SelectField, ProductCard, PriceChart)
+src/app/shared/    componentes base (Button, Card, InputField, ProductCard, PriceChart)
 ```
 
 Componentes standalone con Signals, sin NgRx ni Angular Material. La URL de la API se fija en tiempo de compilación (`src/environments`).
@@ -38,6 +38,7 @@ Componentes standalone con Signals, sin NgRx ni Angular Material. La URL de la A
 ## Convenciones propias
 
 - Código en inglés; textos de la interfaz y documentación en español.
-- Pruebas junto al código en `web/` (`*.spec.ts`); en `api/`, espejo de paquetes en `src/test/java`.
+- Pruebas junto al código en `web/` (`*.spec.ts`), con los datos de ejemplo compartidos en `src/testing/`; en `api/`, espejo de paquetes en `src/test/java`.
+- En `web/`, las pruebas sustituyen ECharts con `vi.mock` (jsdom no tiene canvas) y el reloj del navegador con `vi.setSystemTime`.
 - Las pruebas de integración de `api/` levantan su propio PostgreSQL con Testcontainers; la lectura de precios se prueba con páginas HTML guardadas en `src/test/resources/fixtures`, sin llamadas reales.
 - En `api/`, la hora actual sale siempre del `java.time.Clock` inyectado (`ClockConfig`), nunca de `Instant.now()` sin reloj; el dominio recibe la hora como parámetro y las pruebas usan `Clock.fixed` o una hora constante. `Clock` hace de puerto del reloj: es una abstracción estándar y sustituible, así que no se crea un puerto propio (YAGNI).

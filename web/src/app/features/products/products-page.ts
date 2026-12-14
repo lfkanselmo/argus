@@ -10,7 +10,7 @@ import { ProductCard } from '../../shared/components/product-card/product-card';
   selector: 'app-products-page',
   imports: [Button, InputField, ProductCard],
   templateUrl: './products-page.html',
-  styleUrl: './products-page.scss'
+  styleUrl: './products-page.scss',
 })
 export class ProductsPage {
   private readonly productService = inject(ProductService);
@@ -45,7 +45,7 @@ export class ProductsPage {
       error: () => {
         this.loadError.set('No se pudo cargar la lista de productos. ¿Está corriendo argus-api?');
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -71,38 +71,36 @@ export class ProductsPage {
           this.targetPriceValue.set('');
           this.creating.set(false);
         },
-        error: (error: unknown) => {
+        error: (error: HttpErrorResponse) => {
           this.creating.set(false);
           this.formError.set(this.describeError(error));
-        }
+        },
       });
   }
 
   protected togglePause(product: Product): void {
     this.productService.update(product.id, { active: !product.active }).subscribe({
       next: (updated) => this.replaceProduct(updated),
-      error: () => this.loadError.set('No se pudo actualizar el producto.')
+      error: () => this.loadError.set('No se pudo actualizar el producto.'),
     });
   }
 
   protected deleteProduct(product: Product): void {
     this.productService.remove(product.id).subscribe({
-      next: () => this.products.update((current) => current.filter((item) => item.id !== product.id)),
-      error: () => this.loadError.set('No se pudo eliminar el producto.')
+      next: () =>
+        this.products.update((current) => current.filter((item) => item.id !== product.id)),
+      error: () => this.loadError.set('No se pudo eliminar el producto.'),
     });
   }
 
   private replaceProduct(updated: Product): void {
-    this.products.update((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    this.products.update((current) =>
+      current.map((item) => (item.id === updated.id ? updated : item)),
+    );
   }
 
-  private describeError(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      const backendMessage = (error.error as { message?: string } | null)?.message;
-      if (backendMessage) {
-        return backendMessage;
-      }
-    }
-    return 'No se pudo trackear el producto. Intentá de nuevo.';
+  private describeError(error: HttpErrorResponse): string {
+    const backendMessage = (error.error as { message?: string } | null)?.message;
+    return backendMessage || 'No se pudo trackear el producto. Intentá de nuevo.';
   }
 }
