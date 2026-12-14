@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Product } from '../../../core/models/product.model';
 import { aProduct } from '../../../../testing/product-fixture';
@@ -17,6 +17,21 @@ async function renderCard(product: Product) {
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
   return { fixture, element, text: element.textContent ?? '' };
+}
+
+function button(element: HTMLElement, text: string): HTMLButtonElement {
+  const found = Array.from(element.querySelectorAll('button')).find(
+    (candidate) => candidate.textContent?.trim() === text,
+  );
+  if (!found) {
+    throw new Error(`No hay ningún botón "${text}"`);
+  }
+  return found;
+}
+
+async function askToDelete(fixture: ComponentFixture<ProductCard>, element: HTMLElement) {
+  button(element, 'Eliminar').click();
+  await fixture.whenStable();
 }
 
 describe('ProductCard', () => {
@@ -94,13 +109,64 @@ describe('ProductCard', () => {
     );
   });
 
-  it('avisa cuando se pide eliminar', async () => {
+  it('pide confirmación antes de eliminar', async () => {
     const { element, fixture } = await renderCard(aProduct());
     const deleteRequested = vi.fn();
     fixture.componentInstance.deleteRequested.subscribe(deleteRequested);
 
-    element.querySelector<HTMLButtonElement>('.action-danger')?.click();
+    await askToDelete(fixture, element);
+
+    expect(deleteRequested).not.toHaveBeenCalled();
+    expect(element.querySelector('.confirm-text')?.textContent?.trim()).toBe(
+      '¿Eliminar también su historial y sus alertas?',
+    );
+  });
+
+  it('lleva el foco a cancelar y asocia la pregunta a las opciones', async () => {
+    const { element, fixture } = await renderCard(aProduct());
+
+    await askToDelete(fixture, element);
+
+    const group = element.querySelector('[role="group"]');
+    const question = element.querySelector('.confirm-text');
+    expect(document.activeElement).toBe(button(element, 'Cancelar'));
+    expect(group?.getAttribute('aria-labelledby')).toBe(question?.id);
+  });
+
+  it('avisa una sola vez cuando se confirma la eliminación', async () => {
+    const { element, fixture } = await renderCard(aProduct());
+    const deleteRequested = vi.fn();
+    fixture.componentInstance.deleteRequested.subscribe(deleteRequested);
+    await askToDelete(fixture, element);
+
+    button(element, 'Sí, eliminar').click();
+    await fixture.whenStable();
 
     expect(deleteRequested).toHaveBeenCalledOnce();
+    expect(element.querySelector('.confirm-text')).toBeNull();
+  });
+
+  it('devuelve el foco a eliminar tras confirmar, por si el borrado falla', async () => {
+    const { element, fixture } = await renderCard(aProduct());
+    await askToDelete(fixture, element);
+
+    button(element, 'Sí, eliminar').click();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(button(element, 'Eliminar'));
+  });
+
+  it('vuelve a las acciones normales si se cancela la eliminación', async () => {
+    const { element, fixture } = await renderCard(aProduct());
+    const deleteRequested = vi.fn();
+    fixture.componentInstance.deleteRequested.subscribe(deleteRequested);
+    await askToDelete(fixture, element);
+
+    button(element, 'Cancelar').click();
+    await fixture.whenStable();
+
+    expect(deleteRequested).not.toHaveBeenCalled();
+    expect(element.querySelector('.confirm-text')).toBeNull();
+    expect(document.activeElement).toBe(button(element, 'Eliminar'));
   });
 });

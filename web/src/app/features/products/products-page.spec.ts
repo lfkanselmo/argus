@@ -57,10 +57,16 @@ describe('ProductsPage', () => {
     ) as HTMLButtonElement;
   }
 
+  async function deleteCard(cardIndex = 0): Promise<void> {
+    cardButton('Eliminar', cardIndex).click();
+    await fixture.whenStable();
+    cardButton('Sí, eliminar', cardIndex).click();
+  }
+
   it('muestra el estado vacío cuando la API no tiene productos', async () => {
     await render([]);
 
-    expect(element.textContent).toContain('Todavía no estás trackeando ningún producto');
+    expect(element.textContent).toContain('Todavía no sigues ningún producto');
   });
 
   it('muestra un mensaje de error si la API no responde', async () => {
@@ -70,7 +76,7 @@ describe('ProductsPage', () => {
     await fixture.whenStable();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'No se pudo cargar la lista de productos',
+      'No se pudo cargar la lista de productos. ¿Está en marcha la API?',
     );
   });
 
@@ -139,7 +145,7 @@ describe('ProductsPage', () => {
       '',
       '',
     ]);
-    expect(submitLabel()).toBe('Trackear producto');
+    expect(submitLabel()).toBe('Seguir producto');
   });
 
   it('crea el producto sin nombre ni precio objetivo si se dejan vacíos', async () => {
@@ -181,7 +187,7 @@ describe('ProductsPage', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('.form-error')?.textContent).toBe(
-      'No se pudo trackear el producto. Intentá de nuevo.',
+      'No se pudo seguir el producto. Inténtalo de nuevo.',
     );
   });
 
@@ -223,7 +229,7 @@ describe('ProductsPage', () => {
   it('elimina un producto de la lista', async () => {
     await render([aProduct({ id: 1 }), aProduct({ id: 2, name: 'Casco' })]);
 
-    cardButton('Eliminar', 0).click();
+    await deleteCard(0);
     httpMock.expectOne({ method: 'DELETE', url: `${PRODUCTS}/1` }).flush(null);
     await fixture.whenStable();
 
@@ -236,7 +242,7 @@ describe('ProductsPage', () => {
   it('avisa si no puede eliminar un producto', async () => {
     await render([aProduct()]);
 
-    cardButton('Eliminar').click();
+    await deleteCard();
     httpMock
       .expectOne({ method: 'DELETE', url: `${PRODUCTS}/1` })
       .flush(null, { status: 500, statusText: 'Server Error' });

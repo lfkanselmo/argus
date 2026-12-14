@@ -1,7 +1,21 @@
-import { Component, computed, input, output } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  Signal,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from '../../../core/models/product.model';
 import { Card } from '../card/card';
+
+let nextId = 0;
 
 @Component({
   selector: 'app-product-card',
@@ -14,6 +28,13 @@ export class ProductCard {
 
   pauseToggle = output<void>();
   deleteRequested = output<void>();
+
+  protected readonly confirmingDelete = signal(false);
+  protected readonly confirmQuestionId = `delete-question-${nextId++}`;
+
+  private readonly injector = inject(Injector);
+  private readonly deleteButton = viewChild<ElementRef<HTMLButtonElement>>('deleteButton');
+  private readonly cancelButton = viewChild<ElementRef<HTMLButtonElement>>('cancelButton');
 
   protected readonly siteMonogram = computed(() => this.buildMonogram(this.product().siteKey));
   protected readonly siteLabel = computed(() => this.buildSiteLabel(this.product().siteKey));
@@ -33,8 +54,28 @@ export class ProductCard {
     return `hace ${Math.round(hours / 24)} d`;
   });
 
+  protected askToDelete(): void {
+    this.confirmingDelete.set(true);
+    this.focusAfterRender(this.cancelButton);
+  }
+
+  protected cancelDelete(): void {
+    this.confirmingDelete.set(false);
+    this.focusAfterRender(this.deleteButton);
+  }
+
+  protected confirmDelete(): void {
+    this.confirmingDelete.set(false);
+    this.focusAfterRender(this.deleteButton);
+    this.deleteRequested.emit();
+  }
+
   protected formatPrice(value: number | null): string {
     return value == null ? '—' : '$' + new Intl.NumberFormat('es-CO').format(value);
+  }
+
+  private focusAfterRender(button: Signal<ElementRef<HTMLButtonElement> | undefined>): void {
+    afterNextRender(() => button()?.nativeElement.focus(), { injector: this.injector });
   }
 
   private buildMonogram(siteKey: string): string {

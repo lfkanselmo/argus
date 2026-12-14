@@ -43,7 +43,7 @@ export class ProductsPage {
         this.loading.set(false);
       },
       error: () => {
-        this.loadError.set('No se pudo cargar la lista de productos. ¿Está corriendo argus-api?');
+        this.loadError.set('No se pudo cargar la lista de productos. ¿Está en marcha la API?');
         this.loading.set(false);
       },
     });
@@ -101,6 +101,6 @@ export class ProductsPage {
 
   private describeError(error: HttpErrorResponse): string {
     const backendMessage = (error.error as { message?: string } | null)?.message;
-    return backendMessage || 'No se pudo trackear el producto. Intentá de nuevo.';
+    return backendMessage || 'No se pudo seguir el producto. Inténtalo de nuevo.';
   }
 }
