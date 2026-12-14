@@ -26,11 +26,11 @@ public class PriceAnalyzer {
             return Optional.empty();
         }
 
-        boolean belowTarget = isBelowTarget(product, current.price());
+        boolean crossedTarget = crossedTarget(product, previous, current);
         boolean suddenDrop = previous.map(record -> isSuddenDrop(record.price(), current.price()))
                 .orElse(false);
 
-        if (!belowTarget && !suddenDrop) {
+        if (!crossedTarget && !suddenDrop) {
             return Optional.empty();
         }
 
@@ -38,8 +38,14 @@ public class PriceAnalyzer {
         return Optional.of(PriceAlert.priceDrop(product.id(), previousPrice, current.price()));
     }
 
-    private boolean isBelowTarget(Product product, BigDecimal currentPrice) {
-        return product.targetPrice() != null && currentPrice.compareTo(product.targetPrice()) <= 0;
+    private boolean crossedTarget(Product product, Optional<PriceRecord> previous, PriceRecord current) {
+        boolean wasAboveTarget = previous.map(record -> !isAtOrBelowTarget(product, record.price()))
+                .orElse(true);
+        return wasAboveTarget && isAtOrBelowTarget(product, current.price());
+    }
+
+    private boolean isAtOrBelowTarget(Product product, BigDecimal price) {
+        return product.targetPrice() != null && price.compareTo(product.targetPrice()) <= 0;
     }
 
     private boolean isSuddenDrop(BigDecimal previousPrice, BigDecimal currentPrice) {
