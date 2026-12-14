@@ -15,8 +15,10 @@ class WebConfig implements WebMvcConfigurer {
     private final String[] allowedOrigins;
 
     WebConfig(@Value("${argus.cors.allowed-origins}") String allowedOrigins) {
-        this.allowedOrigins =
-                Arrays.stream(allowedOrigins.split(",")).map(String::trim).toArray(String[]::new);
+        this.allowedOrigins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toArray(String[]::new);
     }
 
     @Override

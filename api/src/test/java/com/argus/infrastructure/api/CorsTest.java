@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Import(TestcontainersConfiguration.class)
-@SpringBootTest(properties = "argus.cors.allowed-origins=http://localhost:4200, https://argus.example")
+@SpringBootTest(properties = "argus.cors.allowed-origins=http://localhost:4200, , https://argus.example")
 @AutoConfigureMockMvc
 class CorsTest {
 
@@ -46,7 +46,7 @@ class CorsTest {
     }
 
     private static RequestBuilder preflight(String origin, String method) {
-        return options("/api/v1/products/1")
+        return options("/api/v1/products")
                 .header(HttpHeaders.ORIGIN, origin)
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, method);
     }
