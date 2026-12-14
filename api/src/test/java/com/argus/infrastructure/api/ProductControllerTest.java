@@ -234,11 +234,12 @@ class ProductControllerTest {
     void eliminaElProductoJuntoConSuHistorialYSusAlertas() throws Exception {
         long id = createProduct(null);
         priceRecordRepository.save(PriceRecord.success(id, BigDecimal.TEN, T1));
+        priceRecordRepository.save(PriceRecord.failure(id, ScrapeStatus.PARSE_ERROR, T2));
         priceAlertRepository.save(PriceAlert.parseFailure(id, T2));
 
         mockMvc.perform(delete(PRODUCTS + "/" + id)).andExpect(status().isNoContent());
 
-        assertThat(priceRecordRepository.findLatestValidByProductId(id)).isEmpty();
+        assertThat(priceRecordRepository.findRecentByProductId(id, 10)).isEmpty();
         assertThat(priceAlertRepository.findByProductId(id)).isEmpty();
     }
 
