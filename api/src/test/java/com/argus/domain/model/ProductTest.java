@@ -40,6 +40,13 @@ class ProductTest {
     }
 
     @Test
+    void resumedReactivaElProductoSinCambiarNadaMas() {
+        Product resumed = PRODUCT.paused().resumed();
+
+        assertThat(resumed).isEqualTo(PRODUCT);
+    }
+
+    @Test
     void rechazaUnPrecioObjetivoCero() {
         assertThatThrownBy(() -> PRODUCT.withTargetPrice(BigDecimal.ZERO))
                 .isInstanceOf(IllegalArgumentException.class)
