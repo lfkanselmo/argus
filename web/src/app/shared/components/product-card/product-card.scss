@@ -110,6 +110,8 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   gap: 1.1rem;
   margin-top: 0.75rem;
 }
@@ -136,4 +138,9 @@
 
 .action-danger:hover {
   color: var(--color-danger);
+}
+
+.confirm-text {
+  font-size: 0.78rem;
+  color: var(--color-text);
 }

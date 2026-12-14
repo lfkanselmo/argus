@@ -94,13 +94,50 @@ describe('ProductCard', () => {
     );
   });
 
-  it('avisa cuando se pide eliminar', async () => {
+  function button(element: HTMLElement, text: string): HTMLButtonElement | undefined {
+    return Array.from(element.querySelectorAll('button')).find(
+      (candidate) => candidate.textContent?.trim() === text,
+    );
+  }
+
+  it('pide confirmación antes de eliminar', async () => {
     const { element, fixture } = await renderCard(aProduct());
     const deleteRequested = vi.fn();
     fixture.componentInstance.deleteRequested.subscribe(deleteRequested);
 
-    element.querySelector<HTMLButtonElement>('.action-danger')?.click();
+    button(element, 'Eliminar')?.click();
+    await fixture.whenStable();
+
+    expect(deleteRequested).not.toHaveBeenCalled();
+    expect(element.querySelector('.confirm-text')?.textContent).toBe(
+      '¿Eliminar también su historial y sus alertas?',
+    );
+  });
+
+  it('avisa cuando se confirma la eliminación', async () => {
+    const { element, fixture } = await renderCard(aProduct());
+    const deleteRequested = vi.fn();
+    fixture.componentInstance.deleteRequested.subscribe(deleteRequested);
+    button(element, 'Eliminar')?.click();
+    await fixture.whenStable();
+
+    button(element, 'Sí, eliminar')?.click();
 
     expect(deleteRequested).toHaveBeenCalledOnce();
+  });
+
+  it('vuelve a las acciones normales si se cancela la eliminación', async () => {
+    const { element, fixture } = await renderCard(aProduct());
+    const deleteRequested = vi.fn();
+    fixture.componentInstance.deleteRequested.subscribe(deleteRequested);
+    button(element, 'Eliminar')?.click();
+    await fixture.whenStable();
+
+    button(element, 'Cancelar')?.click();
+    await fixture.whenStable();
+
+    expect(deleteRequested).not.toHaveBeenCalled();
+    expect(element.querySelector('.confirm-text')).toBeNull();
+    expect(button(element, 'Pausar')).toBeDefined();
   });
 });
