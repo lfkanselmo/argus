@@ -1,9 +1,9 @@
 <main class="shell">
   <header class="intro">
     <p class="eyebrow">Argus</p>
-    <h1>Productos trackeados</h1>
+    <h1>Productos seguidos</h1>
     <p class="lead">
-      Precios revisados cada 6 horas. Sumá un producto pegando su URL de MercadoLibre.
+      Precios revisados cada 6 horas. Agrega un producto pegando su URL de MercadoLibre.
     </p>
   </header>
 
@@ -31,7 +31,7 @@
       <p class="form-error">{{ error }}</p>
     }
     <app-button type="submit" [disabled]="creating()">
-      {{ creating() ? 'Guardando…' : 'Trackear producto' }}
+      {{ creating() ? 'Guardando…' : 'Seguir producto' }}
     </app-button>
   </form>
 
@@ -41,7 +41,7 @@
     } @else if (loadError(); as error) {
       <p class="state state-error">{{ error }}</p>
     } @else if (products().length === 0) {
-      <p class="state">Todavía no estás trackeando ningún producto.</p>
+      <p class="state">Todavía no sigues ningún producto.</p>
     } @else {
       <div class="grid">
         @for (product of products(); track product.id) {

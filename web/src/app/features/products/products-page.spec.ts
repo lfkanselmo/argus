@@ -66,7 +66,7 @@ describe('ProductsPage', () => {
   it('muestra el estado vacío cuando la API no tiene productos', async () => {
     await render([]);
 
-    expect(element.textContent).toContain('Todavía no estás trackeando ningún producto');
+    expect(element.textContent).toContain('Todavía no sigues ningún producto');
   });
 
   it('muestra un mensaje de error si la API no responde', async () => {
@@ -76,7 +76,7 @@ describe('ProductsPage', () => {
     await fixture.whenStable();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'No se pudo cargar la lista de productos',
+      'No se pudo cargar la lista de productos. ¿Está en marcha la API?',
     );
   });
 
@@ -145,7 +145,7 @@ describe('ProductsPage', () => {
       '',
       '',
     ]);
-    expect(submitLabel()).toBe('Trackear producto');
+    expect(submitLabel()).toBe('Seguir producto');
   });
 
   it('crea el producto sin nombre ni precio objetivo si se dejan vacíos', async () => {
@@ -187,7 +187,7 @@ describe('ProductsPage', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('.form-error')?.textContent).toBe(
-      'No se pudo trackear el producto. Intentá de nuevo.',
+      'No se pudo seguir el producto. Inténtalo de nuevo.',
     );
   });
 
