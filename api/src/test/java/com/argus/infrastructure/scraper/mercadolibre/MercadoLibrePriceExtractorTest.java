@@ -41,6 +41,25 @@ class MercadoLibrePriceExtractorTest {
         assertThat(extractor.extractPrice(loadFixture("sin-precio.html"))).isEmpty();
     }
 
+    @Test
+    void ignoraElMetaConContenidoVacioYUsaElSiguienteCandidato() {
+        Document document = Jsoup.parse("""
+                <meta itemprop="price" content="">
+                <div class="ui-pdp-price__second-line"><span class="andes-money-amount__fraction">459.990</span></div>
+                """);
+
+        assertThat(extractor.extractPrice(document)).contains(new BigDecimal("459990"));
+    }
+
+    @Test
+    void devuelveVacioSiElTextoVisibleDelPrecioEstaEnBlanco() {
+        Document document = Jsoup.parse("""
+                <div class="ui-pdp-price__second-line"><span class="andes-money-amount__fraction">   </span></div>
+                """);
+
+        assertThat(extractor.extractPrice(document)).isEmpty();
+    }
+
     private Document loadFixture(String fileName) {
         try {
             Path path = Path.of("src/test/resources/fixtures/mercadolibre", fileName);

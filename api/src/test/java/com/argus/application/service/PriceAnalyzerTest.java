@@ -160,6 +160,17 @@ class PriceAnalyzerTest {
         assertThat(alert).isEmpty();
     }
 
+    @Test
+    void sinAlertaPorCaidaBruscaSiElPrecioAnteriorEraCero() {
+        Product product = productWithTarget(null);
+        PriceRecord previous = PriceRecord.success(product.id(), BigDecimal.ZERO, NOW);
+        PriceRecord current = PriceRecord.success(product.id(), BigDecimal.ZERO, NOW);
+
+        Optional<?> alert = analyzer.analyze(product, Optional.of(previous), current);
+
+        assertThat(alert).isEmpty();
+    }
+
     private Product productWithTarget(BigDecimal targetPrice) {
         return new Product(
                 1L,
