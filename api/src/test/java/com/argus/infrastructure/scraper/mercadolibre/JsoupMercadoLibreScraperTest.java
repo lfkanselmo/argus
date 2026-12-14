@@ -81,6 +81,33 @@ class JsoupMercadoLibreScraperTest {
         assertThat(record.scrapedAt()).isEqualTo(NOW);
     }
 
+    @Test
+    void seIdentificaConSuClaveDeSitio() {
+        assertThat(scraper.siteKey()).isEqualTo("mercadolibre");
+    }
+
+    @Test
+    void admiteUnaUrlDeSuSitio() {
+        assertThat(scraper.supports("https://articulo.mercadolibre.com.ar/MLA-1"))
+                .isTrue();
+    }
+
+    @Test
+    void rechazaUnaUrlDeOtroSitio() {
+        assertThat(scraper.supports("https://books.toscrape.com/catalogue/libro_1/index.html"))
+                .isFalse();
+    }
+
+    @Test
+    void rechazaUnaUrlSinHost() {
+        assertThat(scraper.supports("sin-host")).isFalse();
+    }
+
+    @Test
+    void rechazaUnaUrlMalFormada() {
+        assertThat(scraper.supports("https://sitio con espacios.com/producto")).isFalse();
+    }
+
     private String baseUrl() {
         return "http://127.0.0.1:" + server.getAddress().getPort();
     }

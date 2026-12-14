@@ -4,11 +4,13 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Properties;
 
+import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
@@ -16,6 +18,8 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.Product;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -81,6 +85,41 @@ class EmailNotifierTest {
                 PriceRecord.success(1L, new BigDecimal("450000"), NOW),
                 PriceRecord.success(1L, new BigDecimal("380000"), NOW));
 
+        verify(mailSender, never()).send(any(MimeMessage.class));
+    }
+
+    @Test
+    void usaLaUrlComoNombreEnElAsuntoSiElProductoNoTieneNombre() throws Exception {
+        EmailNotifier notifier = new EmailNotifier(mailSender, templateEngine, "yo@example.com", "argus@localhost");
+        Product unnamed = new Product(1L, PRODUCT.url(), null, null, "mercadolibre", true, NOW);
+
+        notifier.notifyParseFailure(unnamed, 3);
+
+        ArgumentCaptor<MimeMessage> message = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(mailSender).send(message.capture());
+        assertThat(message.getValue().getSubject()).isEqualTo("Revisar scraper: " + PRODUCT.url());
+    }
+
+    @Test
+    void usaElNombreDelProductoEnElAsunto() throws Exception {
+        EmailNotifier notifier = new EmailNotifier(mailSender, templateEngine, "yo@example.com", "argus@localhost");
+
+        notifier.notifyParseFailure(PRODUCT, 3);
+
+        ArgumentCaptor<MimeMessage> message = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(mailSender).send(message.capture());
+        assertThat(message.getValue().getSubject()).isEqualTo("Revisar scraper: Producto de prueba");
+    }
+
+    @Test
+    void fallaSinEnviarSiElRemitenteNoEsUnaDireccionValida() {
+        EmailNotifier notifier =
+                new EmailNotifier(mailSender, templateEngine, "yo@example.com", "uno@example.com, dos@example.com");
+
+        assertThatThrownBy(() -> notifier.notifyParseFailure(PRODUCT, 3))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("No se pudo construir el correo de alerta")
+                .hasCauseInstanceOf(MessagingException.class);
         verify(mailSender, never()).send(any(MimeMessage.class));
     }
 }
