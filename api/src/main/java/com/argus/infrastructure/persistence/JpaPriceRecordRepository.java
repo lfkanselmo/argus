@@ -1,14 +1,15 @@
 package com.argus.infrastructure.persistence;
 
-import com.argus.domain.model.PriceRecord;
-import com.argus.domain.model.ScrapeStatus;
-import com.argus.domain.port.PriceRecordRepository;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Repository;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Repository;
+
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.ScrapeStatus;
+import com.argus.domain.port.PriceRecordRepository;
 
 @Repository
 class JpaPriceRecordRepository implements PriceRecordRepository {
@@ -21,7 +22,9 @@ class JpaPriceRecordRepository implements PriceRecordRepository {
 
     @Override
     public PriceRecord save(PriceRecord priceRecord) {
-        return springDataPriceRecordRepository.save(PriceRecordEntity.fromDomain(priceRecord)).toDomain();
+        return springDataPriceRecordRepository
+                .save(PriceRecordEntity.fromDomain(priceRecord))
+                .toDomain();
     }
 
     @Override
@@ -35,13 +38,17 @@ class JpaPriceRecordRepository implements PriceRecordRepository {
     public List<PriceRecord> findRecentByProductId(Long productId, int limit) {
         return springDataPriceRecordRepository
                 .findByProductIdOrderByScrapedAtDesc(productId, PageRequest.of(0, limit))
-                .stream().map(PriceRecordEntity::toDomain).toList();
+                .stream()
+                .map(PriceRecordEntity::toDomain)
+                .toList();
     }
 
     @Override
     public List<PriceRecord> findHistoryByProductId(Long productId, Instant from, Instant to) {
         return springDataPriceRecordRepository
                 .findByProductIdAndScrapedAtBetweenOrderByScrapedAtAsc(productId, from, to)
-                .stream().map(PriceRecordEntity::toDomain).toList();
+                .stream()
+                .map(PriceRecordEntity::toDomain)
+                .toList();
     }
 }

@@ -5,14 +5,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 public record Product(
-        Long id,
-        String url,
-        String name,
-        BigDecimal targetPrice,
-        String siteKey,
-        boolean active,
-        Instant createdAt
-) {
+        Long id, String url, String name, BigDecimal targetPrice, String siteKey, boolean active, Instant createdAt) {
 
     public Product {
         Objects.requireNonNull(url, "url no puede ser nulo");
@@ -23,8 +16,9 @@ public record Product(
         }
     }
 
-    public static Product newTracking(String url, String name, BigDecimal targetPrice, String siteKey) {
-        return new Product(null, url, name, targetPrice, siteKey, true, Instant.now());
+    public static Product newTracking(
+            String url, String name, BigDecimal targetPrice, String siteKey, Instant createdAt) {
+        return new Product(null, url, name, targetPrice, siteKey, true, createdAt);
     }
 
     public Product withTargetPrice(BigDecimal newTargetPrice) {
@@ -33,5 +27,9 @@ public record Product(
 
     public Product paused() {
         return new Product(id, url, name, targetPrice, siteKey, false, createdAt);
+    }
+
+    public Product resumed() {
+        return new Product(id, url, name, targetPrice, siteKey, true, createdAt);
     }
 }

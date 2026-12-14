@@ -1,5 +1,10 @@
 package com.argus.application.service;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import com.argus.domain.model.PriceAlert;
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.Product;
@@ -7,10 +12,6 @@ import com.argus.domain.model.ScrapeStatus;
 import com.argus.domain.port.NotificationPort;
 import com.argus.domain.port.PriceAlertRepository;
 import com.argus.domain.port.PriceRecordRepository;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Component
 public class AlertService {
@@ -20,10 +21,11 @@ public class AlertService {
     private final NotificationPort notificationPort;
     private final int parseErrorAlertThreshold;
 
-    public AlertService(PriceAlertRepository priceAlertRepository,
-                         PriceRecordRepository priceRecordRepository,
-                         NotificationPort notificationPort,
-                         @Value("${argus.scraping.parse-error-alert-threshold}") int parseErrorAlertThreshold) {
+    public AlertService(
+            PriceAlertRepository priceAlertRepository,
+            PriceRecordRepository priceRecordRepository,
+            NotificationPort notificationPort,
+            @Value("${argus.scraping.parse-error-alert-threshold}") int parseErrorAlertThreshold) {
         this.priceAlertRepository = priceAlertRepository;
         this.priceRecordRepository = priceRecordRepository;
         this.notificationPort = notificationPort;
@@ -36,11 +38,13 @@ public class AlertService {
     }
 
     public void checkParseFailureStreak(Product product) {
-        List<PriceRecord> recentDesc = priceRecordRepository.findRecentByProductId(product.id(), parseErrorAlertThreshold + 1);
+        List<PriceRecord> recentDesc =
+                priceRecordRepository.findRecentByProductId(product.id(), parseErrorAlertThreshold + 1);
         if (!isFreshParseFailureStreak(recentDesc)) {
             return;
         }
-        priceAlertRepository.save(PriceAlert.parseFailure(product.id()));
+        priceAlertRepository.save(
+                PriceAlert.parseFailure(product.id(), recentDesc.getFirst().scrapedAt()));
         notificationPort.notifyParseFailure(product, parseErrorAlertThreshold);
     }
 

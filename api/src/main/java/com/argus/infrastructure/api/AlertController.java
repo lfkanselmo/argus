@@ -1,12 +1,13 @@
 package com.argus.infrastructure.api;
 
-import com.argus.application.dto.PriceAlertResponse;
-import com.argus.domain.port.PriceAlertRepository;
+import java.util.List;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.argus.application.dto.PriceAlertResponse;
+import com.argus.domain.port.PriceAlertRepository;
 
 @RestController
 @RequestMapping("/api/v1/alerts")
@@ -20,6 +21,8 @@ class AlertController {
 
     @GetMapping
     List<PriceAlertResponse> findAll() {
-        return priceAlertRepository.findAll().stream().map(PriceAlertResponse::of).toList();
+        return priceAlertRepository.findAll().stream()
+                .map(PriceAlertResponse::of)
+                .toList();
     }
 }

@@ -1,6 +1,8 @@
 package com.argus.infrastructure.persistence;
 
-import com.argus.domain.model.Product;
+import java.math.BigDecimal;
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,8 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-import java.math.BigDecimal;
-import java.time.Instant;
+import com.argus.domain.model.Product;
 
 @Entity
 @Table(name = "products")
@@ -36,11 +37,16 @@ class ProductEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    protected ProductEntity() {
-    }
+    protected ProductEntity() {}
 
-    private ProductEntity(Long id, String url, String name, BigDecimal targetPrice, String siteKey,
-                           boolean active, Instant createdAt) {
+    private ProductEntity(
+            Long id,
+            String url,
+            String name,
+            BigDecimal targetPrice,
+            String siteKey,
+            boolean active,
+            Instant createdAt) {
         this.id = id;
         this.url = url;
         this.name = name;
@@ -51,8 +57,14 @@ class ProductEntity {
     }
 
     static ProductEntity fromDomain(Product product) {
-        return new ProductEntity(product.id(), product.url(), product.name(), product.targetPrice(),
-                product.siteKey(), product.active(), product.createdAt());
+        return new ProductEntity(
+                product.id(),
+                product.url(),
+                product.name(),
+                product.targetPrice(),
+                product.siteKey(),
+                product.active(),
+                product.createdAt());
     }
 
     Product toDomain() {

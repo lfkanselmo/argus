@@ -1,11 +1,12 @@
 package com.argus.infrastructure.persistence;
 
-import com.argus.domain.model.Product;
-import com.argus.domain.port.ProductRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.stereotype.Repository;
+
+import com.argus.domain.model.Product;
+import com.argus.domain.port.ProductRepository;
 
 @Repository
 class JpaProductRepository implements ProductRepository {
@@ -18,7 +19,9 @@ class JpaProductRepository implements ProductRepository {
 
     @Override
     public Product save(Product product) {
-        return springDataProductRepository.save(ProductEntity.fromDomain(product)).toDomain();
+        return springDataProductRepository
+                .save(ProductEntity.fromDomain(product))
+                .toDomain();
     }
 
     @Override
@@ -28,12 +31,16 @@ class JpaProductRepository implements ProductRepository {
 
     @Override
     public List<Product> findAllActive() {
-        return springDataProductRepository.findByActiveTrue().stream().map(ProductEntity::toDomain).toList();
+        return springDataProductRepository.findByActiveTrue().stream()
+                .map(ProductEntity::toDomain)
+                .toList();
     }
 
     @Override
     public List<Product> findAll() {
-        return springDataProductRepository.findAll().stream().map(ProductEntity::toDomain).toList();
+        return springDataProductRepository.findAll().stream()
+                .map(ProductEntity::toDomain)
+                .toList();
     }
 
     @Override

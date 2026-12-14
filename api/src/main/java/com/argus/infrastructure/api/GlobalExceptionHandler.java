@@ -1,14 +1,15 @@
 package com.argus.infrastructure.api;
 
-import com.argus.domain.exception.InvalidProductUrlException;
-import com.argus.domain.exception.ProductNotFoundException;
+import java.util.stream.Collectors;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.stream.Collectors;
+import com.argus.domain.exception.InvalidProductUrlException;
+import com.argus.domain.exception.ProductNotFoundException;
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -20,7 +21,7 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidProductUrlException.class)
     ResponseEntity<ErrorResponse> handleInvalidUrl(InvalidProductUrlException e) {
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(new ErrorResponse(e.getMessage()));
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(new ErrorResponse(e.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

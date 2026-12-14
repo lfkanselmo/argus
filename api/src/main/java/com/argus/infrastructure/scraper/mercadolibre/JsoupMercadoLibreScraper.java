@@ -1,46 +1,50 @@
 package com.argus.infrastructure.scraper.mercadolibre;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
+
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.Product;
 import com.argus.domain.model.ScrapeStatus;
 import com.argus.domain.port.PriceScraperPort;
 import com.argus.infrastructure.resilience.ResilientHttpClient;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.springframework.http.HttpHeaders;
-import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient;
-
-import java.net.URI;
-import java.time.Duration;
-import java.util.List;
+import com.argus.infrastructure.scraper.SiteUrlPolicy;
 
 @Component
 public class JsoupMercadoLibreScraper implements PriceScraperPort {
 
     private static final String SITE_KEY = "mercadolibre";
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
-    private static final List<String> SUPPORTED_HOST_SUFFIXES = List.of(
+    private static final List<String> SUPPORTED_DOMAINS = List.of(
             "mercadolibre.cl",
             "mercadolibre.com.ar",
             "mercadolibre.com.mx",
             "mercadolibre.com.co",
             "mercadolibre.com.pe",
             "mercadolibre.com.uy",
-            "mercadolibre.com"
-    );
+            "mercadolibre.com");
 
     private final WebClient webClient;
     private final MercadoLibrePriceExtractor priceExtractor;
     private final ResilientHttpClient resilientHttpClient;
+    private final Clock clock;
 
-    public JsoupMercadoLibreScraper(WebClient.Builder webClientBuilder, MercadoLibrePriceExtractor priceExtractor,
-                                     ResilientHttpClient resilientHttpClient) {
-        this.webClient = webClientBuilder
-                .defaultHeader(HttpHeaders.USER_AGENT, "ArgusPriceTracker/1.0 (+uso personal, seguimiento de precios)")
-                .build();
+    public JsoupMercadoLibreScraper(
+            WebClient scraperWebClient,
+            MercadoLibrePriceExtractor priceExtractor,
+            ResilientHttpClient resilientHttpClient,
+            Clock clock) {
+        this.webClient = scraperWebClient;
         this.priceExtractor = priceExtractor;
         this.resilientHttpClient = resilientHttpClient;
+        this.clock = clock;
     }
 
     @Override
@@ -50,8 +54,7 @@ public class JsoupMercadoLibreScraper implements PriceScraperPort {
 
     @Override
     public boolean supports(String url) {
-        String host = extractHost(url);
-        return host != null && SUPPORTED_HOST_SUFFIXES.stream().anyMatch(host::endsWith);
+        return SiteUrlPolicy.isAllowed(url, SUPPORTED_DOMAINS);
     }
 
     @Override
@@ -60,29 +63,24 @@ public class JsoupMercadoLibreScraper implements PriceScraperPort {
         try {
             html = resilientHttpClient.fetch(SITE_KEY, () -> downloadHtml(product.url()));
         } catch (Exception e) {
-            return PriceRecord.failure(product.id(), ScrapeStatus.NETWORK_ERROR);
+            return PriceRecord.failure(product.id(), ScrapeStatus.NETWORK_ERROR, Instant.now(clock));
         }
 
+        Instant scrapedAt = Instant.now(clock);
         Document document = Jsoup.parse(html, product.url());
-        return priceExtractor.extractPrice(document)
-                .map(price -> PriceRecord.success(product.id(), price))
-                .orElseGet(() -> PriceRecord.failure(product.id(), ScrapeStatus.PARSE_ERROR));
+        return priceExtractor
+                .extractPrice(document)
+                .map(price -> PriceRecord.success(product.id(), price, scrapedAt))
+                .orElseGet(() -> PriceRecord.failure(product.id(), ScrapeStatus.PARSE_ERROR, scrapedAt));
     }
 
     private String downloadHtml(String url) {
-        return webClient.get()
+        return webClient
+                .get()
                 .uri(url)
                 .retrieve()
                 .bodyToMono(String.class)
                 .timeout(REQUEST_TIMEOUT)
                 .block();
-    }
-
-    private static String extractHost(String url) {
-        try {
-            return URI.create(url).getHost();
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 }

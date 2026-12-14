@@ -9,10 +9,12 @@ test-web:
 	cd web && npm test -- --no-watch
 
 lint:
+	cd api && ./mvnw -B -q spotless:check
 	cd web && npm run lint
 
 format:
-	cd web && npx prettier --write .
+	cd api && ./mvnw -B -q spotless:apply
+	cd web && npm run format
 
 verify: lint test
 	cd web && npm run build

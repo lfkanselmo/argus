@@ -10,8 +10,7 @@ public record PriceAlert(
         AlertReason reason,
         BigDecimal previousPrice,
         BigDecimal newPrice,
-        Instant triggeredAt
-) {
+        Instant triggeredAt) {
 
     public PriceAlert {
         Objects.requireNonNull(productId, "productId no puede ser nulo");
@@ -23,11 +22,12 @@ public record PriceAlert(
         }
     }
 
-    public static PriceAlert priceDrop(Long productId, BigDecimal previousPrice, BigDecimal newPrice) {
-        return new PriceAlert(null, productId, AlertReason.PRICE_DROP, previousPrice, newPrice, Instant.now());
+    public static PriceAlert priceDrop(
+            Long productId, BigDecimal previousPrice, BigDecimal newPrice, Instant triggeredAt) {
+        return new PriceAlert(null, productId, AlertReason.PRICE_DROP, previousPrice, newPrice, triggeredAt);
     }
 
-    public static PriceAlert parseFailure(Long productId) {
-        return new PriceAlert(null, productId, AlertReason.PARSE_FAILURE, null, null, Instant.now());
+    public static PriceAlert parseFailure(Long productId, Instant triggeredAt) {
+        return new PriceAlert(null, productId, AlertReason.PARSE_FAILURE, null, null, triggeredAt);
     }
 }

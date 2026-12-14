@@ -1,10 +1,10 @@
 package com.argus.domain.port;
 
-import com.argus.domain.model.PriceRecord;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+
+import com.argus.domain.model.PriceRecord;
 
 public interface PriceRecordRepository {
 

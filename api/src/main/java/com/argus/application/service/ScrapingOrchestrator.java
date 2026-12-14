@@ -1,16 +1,19 @@
 package com.argus.application.service;
 
+import java.util.Optional;
+import java.util.concurrent.Executors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.Product;
 import com.argus.domain.model.ScrapeStatus;
 import com.argus.domain.port.PriceRecordRepository;
 import com.argus.domain.port.ProductRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
-import java.util.Optional;
-import java.util.concurrent.Executors;
+import static java.util.stream.Collectors.groupingBy;
 
 @Component
 public class ScrapingOrchestrator {
@@ -23,11 +26,12 @@ public class ScrapingOrchestrator {
     private final PriceAnalyzer priceAnalyzer;
     private final AlertService alertService;
 
-    public ScrapingOrchestrator(ProductRepository productRepository,
-                                 PriceRecordRepository priceRecordRepository,
-                                 ScraperResolver scraperResolver,
-                                 PriceAnalyzer priceAnalyzer,
-                                 AlertService alertService) {
+    public ScrapingOrchestrator(
+            ProductRepository productRepository,
+            PriceRecordRepository priceRecordRepository,
+            ScraperResolver scraperResolver,
+            PriceAnalyzer priceAnalyzer,
+            AlertService alertService) {
         this.productRepository = productRepository;
         this.priceRecordRepository = priceRecordRepository;
         this.scraperResolver = scraperResolver;
@@ -36,9 +40,13 @@ public class ScrapingOrchestrator {
     }
 
     public void runScrapingCycle() {
-        var activeProducts = productRepository.findAllActive();
+        var productsBySite = productRepository.findAllActive().stream().collect(groupingBy(Product::siteKey));
+        // Sitios en paralelo, pero los productos de un sitio en serie: su limitador atiende una petición por periodo
+        // y una cola más larga que su tiempo de espera descartaría productos.
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            activeProducts.forEach(product -> executor.submit(() -> processSafely(product)));
+            productsBySite
+                    .values()
+                    .forEach(siteProducts -> executor.submit(() -> siteProducts.forEach(this::processSafely)));
         }
     }
 
@@ -60,7 +68,8 @@ public class ScrapingOrchestrator {
             alertService.checkParseFailureStreak(product);
         }
 
-        priceAnalyzer.analyze(product, previous, current)
+        priceAnalyzer
+                .analyze(product, previous, current)
                 .ifPresent(alert -> alertService.raisePriceDrop(product, alert, previous.orElse(current), current));
     }
 }

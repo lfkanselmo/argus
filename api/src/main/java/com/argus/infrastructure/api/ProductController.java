@@ -1,13 +1,11 @@
 package com.argus.infrastructure.api;
 
-import com.argus.application.dto.CreateProductRequest;
-import com.argus.application.dto.PriceHistoryPointResponse;
-import com.argus.application.dto.ProductResponse;
-import com.argus.application.dto.UpdateProductRequest;
-import com.argus.application.service.ProductCommandService;
-import com.argus.domain.model.Product;
-import com.argus.domain.port.PriceRecordRepository;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,8 +18,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
-import java.util.List;
+import com.argus.application.dto.CreateProductRequest;
+import com.argus.application.dto.PriceHistoryPointResponse;
+import com.argus.application.dto.ProductResponse;
+import com.argus.application.dto.UpdateProductRequest;
+import com.argus.application.service.ProductCommandService;
+import com.argus.domain.model.Product;
+import com.argus.domain.port.PriceRecordRepository;
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -29,10 +32,13 @@ class ProductController {
 
     private final ProductCommandService productCommandService;
     private final PriceRecordRepository priceRecordRepository;
+    private final Clock clock;
 
-    ProductController(ProductCommandService productCommandService, PriceRecordRepository priceRecordRepository) {
+    ProductController(
+            ProductCommandService productCommandService, PriceRecordRepository priceRecordRepository, Clock clock) {
         this.productCommandService = productCommandService;
         this.priceRecordRepository = priceRecordRepository;
+        this.clock = clock;
     }
 
     @PostMapping
@@ -53,26 +59,21 @@ class ProductController {
     }
 
     @GetMapping("/{id}/history")
-    List<PriceHistoryPointResponse> history(@PathVariable Long id,
-                                             @RequestParam(required = false) Instant from,
-                                             @RequestParam(required = false) Instant to) {
+    List<PriceHistoryPointResponse> history(
+            @PathVariable Long id,
+            @RequestParam(required = false) Instant from,
+            @RequestParam(required = false) Instant to) {
         productCommandService.findById(id);
         Instant effectiveFrom = from != null ? from : Instant.EPOCH;
-        Instant effectiveTo = to != null ? to : Instant.now();
+        Instant effectiveTo = to != null ? to : Instant.now(clock);
         return priceRecordRepository.findHistoryByProductId(id, effectiveFrom, effectiveTo).stream()
                 .map(PriceHistoryPointResponse::of)
                 .toList();
     }
 
     @PatchMapping("/{id}")
-    ProductResponse update(@PathVariable Long id, @RequestBody UpdateProductRequest request) {
-        Product product = productCommandService.findById(id);
-        if (request.targetPrice() != null) {
-            product = productCommandService.updateTargetPrice(id, request.targetPrice());
-        }
-        if (Boolean.FALSE.equals(request.active())) {
-            product = productCommandService.pause(id);
-        }
+    ProductResponse update(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest request) {
+        Product product = productCommandService.update(id, request);
         return toResponse(product);
     }
 
@@ -83,6 +84,8 @@ class ProductController {
     }
 
     private ProductResponse toResponse(Product product) {
-        return ProductResponse.of(product, priceRecordRepository.findLatestValidByProductId(product.id()).orElse(null));
+        return ProductResponse.of(
+                product,
+                priceRecordRepository.findLatestValidByProductId(product.id()).orElse(null));
     }
 }

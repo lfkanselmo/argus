@@ -15,7 +15,7 @@ Desde la raíz del repositorio:
 - Comando de formato: `make format`
 - Comando de verificación: `make verify`
 
-`make test` ejecuta `./mvnw verify` en `api/` (pruebas unitarias, de integración y de arquitectura) y Vitest en `web/`. `make verify` añade el lint de `web/` y su compilación de producción.
+`make test` ejecuta `./mvnw verify` en `api/` (formato con Spotless, compilación con `-Xlint:all,-serial -Werror`, pruebas unitarias, de integración y de arquitectura y cobertura con JaCoCo) y Vitest en `web/`. `make verify` añade el lint (Spotless en `api/`; ESLint y la comprobación de Prettier en `web/`) y la compilación de producción de `web/`. En `api/`, el formato es Palantir Java Format y en `web/`, Prettier; `make format` aplica los dos. La categoría de lint excluida (`serial`) se justifica en el `pom.xml`.
 
 `web/` ejecuta sus pruebas con `NODE_OPTIONS=--no-experimental-webstorage`: desde Node 25, el `localStorage` propio de Node tapa el de jsdom y queda sin definir.
 
@@ -27,14 +27,15 @@ Desde la raíz del repositorio:
 | API | 8080 | lee `api/.env` (copia de `api/.env.example`) |
 | Web | 4200 | apunta a `http://localhost:8080/api/v1` |
 
-Variables de la API (`api/.env.example`): conexión a la base de datos, servidor de correo (`MAIL_*`), remitente y destinatario de las alertas, frecuencia de consulta (`SCRAPING_CRON`), pausa mínima entre peticiones a un sitio, umbrales de alerta y `CORS_ORIGINS`.
+Variables de la API (`api/.env.example`): conexión a la base de datos, servidor de correo (`MAIL_*`), remitente y destinatario de las alertas, frecuencia de consulta (`SCRAPING_CRON`), pausa mínima entre peticiones a un sitio, umbrales de alerta, `CORS_ORIGINS` (orígenes separados por comas) y `API_DOCS_ENABLED`. `DB_PASSWORD` no tiene valor por defecto: la API no arranca sin ella. Actuator solo publica `health`, y la documentación OpenAPI está desactivada por defecto; `api/.env.example` la activa para desarrollo local.
 
 Imágenes Docker: `api/docker/Dockerfile` y `web/docker/Dockerfile` (Nginx; la URL de la API llega con el build arg `API_BASE_URL`).
 
 ## Cobertura
 
 - Umbral: 100 % de líneas, ramas, funciones y sentencias en `api/` y `web/`, medido por el comando de pruebas.
-- Pendiente: el proyecto aún no mide la cobertura. Se activa en las ramas `chore/calidad-api` y `chore/calidad-web`, que declararán aquí sus exclusiones.
+- `api/`: JaCoCo (`jacoco:check` en `verify`) exige el 100 % de instrucciones, ramas, líneas y métodos. Exclusión: `ArgusApplication`, solo el arranque de Spring sin lógica.
+- `web/`: Vitest con `@vitest/coverage-v8` y `coverageThresholds` al 100 % en `angular.json`. Exclusiones: `src/main.ts` y `src/app/app.config.ts` (arranque y registro de proveedores, sin lógica), `src/environments/**` (configuración) y `src/testing/**` (datos de prueba compartidos).
 
 ## Ramas y entornos
 

@@ -1,21 +1,20 @@
 package com.argus.application.service;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
+
+import org.junit.jupiter.api.Test;
+
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.Product;
 import com.argus.domain.model.ScrapeStatus;
 import com.argus.domain.port.PriceRecordRepository;
 import com.argus.domain.port.PriceScraperPort;
 import com.argus.domain.port.ProductRepository;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,6 +29,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ScrapingOrchestratorTest {
+
+    private static final Instant NOW = Instant.parse("2026-01-01T12:00:00Z");
+
+    private static final long SCRAPE_MILLIS = 20;
 
     @Test
     void unFalloInesperadoEnUnProductoNoDetieneElRestoDelLote() {
@@ -47,9 +50,9 @@ class ScrapingOrchestratorTest {
 
         PriceScraperPort scraper = mock(PriceScraperPort.class);
         when(scraperResolver.resolve(anyString())).thenReturn(scraper);
-        when(scraper.scrape(ok1)).thenReturn(PriceRecord.success(1L, BigDecimal.TEN));
+        when(scraper.scrape(ok1)).thenReturn(PriceRecord.success(1L, BigDecimal.TEN, NOW));
         when(scraper.scrape(roto)).thenThrow(new RuntimeException("bug inesperado en el scraper"));
-        when(scraper.scrape(ok2)).thenReturn(PriceRecord.success(3L, BigDecimal.TEN));
+        when(scraper.scrape(ok2)).thenReturn(PriceRecord.success(3L, BigDecimal.TEN, NOW));
 
         ScrapingOrchestrator orchestrator = new ScrapingOrchestrator(
                 productRepository, priceRecordRepository, scraperResolver, priceAnalyzer, alertService);
@@ -58,7 +61,8 @@ class ScrapingOrchestratorTest {
 
         verify(priceRecordRepository).save(argThat(record -> record.productId().equals(1L)));
         verify(priceRecordRepository).save(argThat(record -> record.productId().equals(3L)));
-        verify(priceRecordRepository, never()).save(argThat(record -> record.productId().equals(2L)));
+        verify(priceRecordRepository, never())
+                .save(argThat(record -> record.productId().equals(2L)));
     }
 
     @Test
@@ -69,14 +73,20 @@ class ScrapingOrchestratorTest {
         AlertService alertService = mock(AlertService.class);
         PriceAnalyzer priceAnalyzer = new PriceAnalyzer(BigDecimal.valueOf(15));
 
-        Product tracked = new Product(1L, "https://articulo.mercadolibre.cl/MLC-1", "Producto",
-                new BigDecimal("400000"), "mercadolibre", true, Instant.now());
+        Product tracked = new Product(
+                1L,
+                "https://articulo.mercadolibre.cl/MLC-1",
+                "Producto",
+                new BigDecimal("400000"),
+                "mercadolibre",
+                true,
+                NOW);
         when(productRepository.findAllActive()).thenReturn(List.of(tracked));
         when(priceRecordRepository.findLatestValidByProductId(1L)).thenReturn(Optional.empty());
 
         PriceScraperPort scraper = mock(PriceScraperPort.class);
         when(scraperResolver.resolve(anyString())).thenReturn(scraper);
-        when(scraper.scrape(tracked)).thenReturn(PriceRecord.success(1L, new BigDecimal("350000")));
+        when(scraper.scrape(tracked)).thenReturn(PriceRecord.success(1L, new BigDecimal("350000"), NOW));
 
         ScrapingOrchestrator orchestrator = new ScrapingOrchestrator(
                 productRepository, priceRecordRepository, scraperResolver, priceAnalyzer, alertService);
@@ -100,7 +110,7 @@ class ScrapingOrchestratorTest {
 
         PriceScraperPort scraper = mock(PriceScraperPort.class);
         when(scraperResolver.resolve(anyString())).thenReturn(scraper);
-        when(scraper.scrape(tracked)).thenReturn(PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR));
+        when(scraper.scrape(tracked)).thenReturn(PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR, NOW));
 
         ScrapingOrchestrator orchestrator = new ScrapingOrchestrator(
                 productRepository, priceRecordRepository, scraperResolver, priceAnalyzer, alertService);
@@ -111,46 +121,85 @@ class ScrapingOrchestratorTest {
     }
 
     @Test
-    void procesaMuchosProductosEnParaleloSinPerderNinguno() throws Exception {
-        int totalProducts = 50;
-        ProductRepository productRepository = mock(ProductRepository.class);
-        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
-        ScraperResolver scraperResolver = mock(ScraperResolver.class);
-        AlertService alertService = mock(AlertService.class);
-        PriceAnalyzer priceAnalyzer = new PriceAnalyzer(BigDecimal.valueOf(15));
-
-        List<Product> products = IntStream.rangeClosed(1, totalProducts)
-                .mapToObj(id -> product((long) id))
+    void procesaEnParaleloLosProductosDeSitiosDistintos() {
+        int totalSites = 50;
+        List<Product> products = IntStream.rangeClosed(1, totalSites)
+                .mapToObj(id -> product((long) id, "sitio-" + id))
                 .toList();
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        ConcurrencyProbe probe = new ConcurrencyProbe();
+
+        orchestratorWithSlowScraper(products, priceRecordRepository, probe).runScrapingCycle();
+
+        verify(priceRecordRepository, times(totalSites)).save(any());
+        assertThat(probe.maxInFlight()).isGreaterThan(1);
+    }
+
+    @Test
+    void procesaEnSerieLosProductosDeUnMismoSitio() {
+        List<Product> products = IntStream.rangeClosed(1, 10)
+                .mapToObj(id -> product((long) id, "mercadolibre"))
+                .toList();
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        ConcurrencyProbe probe = new ConcurrencyProbe();
+
+        orchestratorWithSlowScraper(products, priceRecordRepository, probe).runScrapingCycle();
+
+        verify(priceRecordRepository, times(products.size())).save(any());
+        assertThat(probe.maxInFlight()).isEqualTo(1);
+    }
+
+    private static ScrapingOrchestrator orchestratorWithSlowScraper(
+            List<Product> products, PriceRecordRepository priceRecordRepository, ConcurrencyProbe probe) {
+        ProductRepository productRepository = mock(ProductRepository.class);
         when(productRepository.findAllActive()).thenReturn(products);
         when(priceRecordRepository.findLatestValidByProductId(anyLong())).thenReturn(Optional.empty());
-
         PriceScraperPort scraper = mock(PriceScraperPort.class);
-        when(scraperResolver.resolve(anyString())).thenReturn(scraper);
-        Set<String> hilosUsados = ConcurrentHashMap.newKeySet();
         when(scraper.scrape(any())).thenAnswer(invocation -> {
-            hilosUsados.add(Thread.currentThread().toString());
-            Thread.sleep(20);
             Product product = invocation.getArgument(0);
-            return PriceRecord.success(product.id(), BigDecimal.TEN);
+            probe.run(() -> Thread.sleep(SCRAPE_MILLIS));
+            return PriceRecord.success(product.id(), BigDecimal.TEN, NOW);
         });
+        ScraperResolver scraperResolver = mock(ScraperResolver.class);
+        when(scraperResolver.resolve(anyString())).thenReturn(scraper);
+        return new ScrapingOrchestrator(
+                productRepository,
+                priceRecordRepository,
+                scraperResolver,
+                new PriceAnalyzer(BigDecimal.valueOf(15)),
+                mock(AlertService.class));
+    }
 
-        ScrapingOrchestrator orchestrator = new ScrapingOrchestrator(
-                productRepository, priceRecordRepository, scraperResolver, priceAnalyzer, alertService);
+    private static final class ConcurrencyProbe {
 
-        Instant start = Instant.now();
-        orchestrator.runScrapingCycle();
-        Duration elapsed = Duration.between(start, Instant.now());
+        private final AtomicInteger inFlight = new AtomicInteger();
+        private final AtomicInteger maxInFlight = new AtomicInteger();
 
-        verify(priceRecordRepository, times(totalProducts)).save(any());
-        assertThat(hilosUsados).as("cada producto deberia correr en su propio hilo virtual").hasSizeGreaterThan(1);
-        assertThat(elapsed)
-                .as("50 productos en paralelo no pueden tardar como si corrieran uno por uno")
-                .isLessThan(Duration.ofMillis(20L * totalProducts));
+        void run(Work work) throws InterruptedException {
+            maxInFlight.accumulateAndGet(inFlight.incrementAndGet(), Math::max);
+            try {
+                work.run();
+            } finally {
+                inFlight.decrementAndGet();
+            }
+        }
+
+        int maxInFlight() {
+            return maxInFlight.get();
+        }
+    }
+
+    @FunctionalInterface
+    private interface Work {
+        void run() throws InterruptedException;
     }
 
     private Product product(Long id) {
-        return new Product(id, "https://articulo.mercadolibre.cl/MLC-" + id, "Producto " + id,
-                null, "mercadolibre", true, Instant.now());
+        return product(id, "mercadolibre");
+    }
+
+    private static Product product(Long id, String siteKey) {
+        return new Product(
+                id, "https://articulo.mercadolibre.cl/MLC-" + id, "Producto " + id, null, siteKey, true, NOW);
     }
 }
