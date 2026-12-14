@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import com.argus.domain.model.PriceAlert;
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.Product;
 import com.argus.domain.model.ScrapeStatus;
@@ -92,6 +93,18 @@ class PriceAnalyzerTest {
         Optional<?> alert = analyzer.analyze(product, Optional.of(previous), current);
 
         assertThat(alert).isEmpty();
+    }
+
+    @Test
+    void fechaLaAlertaConLaConsultaQueLaProvoca() {
+        Product product = productWithTarget(null);
+        PriceRecord previous = PriceRecord.success(product.id(), new BigDecimal("100000"), NOW);
+        Instant consultaActual = NOW.plusSeconds(60);
+        PriceRecord current = PriceRecord.success(product.id(), new BigDecimal("80000"), consultaActual);
+
+        Optional<PriceAlert> alert = analyzer.analyze(product, Optional.of(previous), current);
+
+        assertThat(alert).map(PriceAlert::triggeredAt).contains(consultaActual);
     }
 
     @Test

@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import com.argus.domain.model.PriceAlert;
 import com.argus.domain.model.PriceRecord;
@@ -14,6 +15,7 @@ import com.argus.domain.port.NotificationPort;
 import com.argus.domain.port.PriceAlertRepository;
 import com.argus.domain.port.PriceRecordRepository;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -45,6 +47,27 @@ class AlertServiceTest {
 
         verify(priceAlertRepository).save(alert);
         verify(notificationPort).notifyPriceDrop(PRODUCT, previous, current);
+    }
+
+    @Test
+    void fechaElAvisoDeLaRachaConLaConsultaMasReciente() {
+        PriceAlertRepository priceAlertRepository = mock(PriceAlertRepository.class);
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        AlertService alertService =
+                new AlertService(priceAlertRepository, priceRecordRepository, mock(NotificationPort.class), THRESHOLD);
+        Instant masReciente = NOW.plusSeconds(3);
+        when(priceRecordRepository.findRecentByProductId(1L, THRESHOLD + 1))
+                .thenReturn(List.of(
+                        PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR, masReciente),
+                        PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR, NOW.plusSeconds(2)),
+                        PriceRecord.failure(1L, ScrapeStatus.PARSE_ERROR, NOW.plusSeconds(1)),
+                        PriceRecord.success(1L, BigDecimal.TEN, NOW)));
+
+        alertService.checkParseFailureStreak(PRODUCT);
+
+        ArgumentCaptor<PriceAlert> alert = ArgumentCaptor.forClass(PriceAlert.class);
+        verify(priceAlertRepository).save(alert.capture());
+        assertThat(alert.getValue().triggeredAt()).isEqualTo(masReciente);
     }
 
     @Test
