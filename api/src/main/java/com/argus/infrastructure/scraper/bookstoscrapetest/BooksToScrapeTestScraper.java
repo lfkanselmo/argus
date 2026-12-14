@@ -1,13 +1,12 @@
 package com.argus.infrastructure.scraper.bookstoscrapetest;
 
-import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
-import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -16,6 +15,7 @@ import com.argus.domain.model.Product;
 import com.argus.domain.model.ScrapeStatus;
 import com.argus.domain.port.PriceScraperPort;
 import com.argus.infrastructure.resilience.ResilientHttpClient;
+import com.argus.infrastructure.scraper.SiteUrlPolicy;
 
 /**
  * Estrategia de prueba contra books.toscrape.com, un sitio publico construido
@@ -27,6 +27,7 @@ import com.argus.infrastructure.resilience.ResilientHttpClient;
 public class BooksToScrapeTestScraper implements PriceScraperPort {
 
     private static final String SITE_KEY = "books-to-scrape-test";
+    private static final List<String> SUPPORTED_DOMAINS = List.of("toscrape.com");
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
 
     private final WebClient webClient;
@@ -35,13 +36,11 @@ public class BooksToScrapeTestScraper implements PriceScraperPort {
     private final Clock clock;
 
     public BooksToScrapeTestScraper(
-            WebClient.Builder webClientBuilder,
+            WebClient scraperWebClient,
             BooksToScrapePriceExtractor priceExtractor,
             ResilientHttpClient resilientHttpClient,
             Clock clock) {
-        this.webClient = webClientBuilder
-                .defaultHeader(HttpHeaders.USER_AGENT, "ArgusPriceTracker/1.0 (+uso personal, seguimiento de precios)")
-                .build();
+        this.webClient = scraperWebClient;
         this.priceExtractor = priceExtractor;
         this.resilientHttpClient = resilientHttpClient;
         this.clock = clock;
@@ -54,8 +53,7 @@ public class BooksToScrapeTestScraper implements PriceScraperPort {
 
     @Override
     public boolean supports(String url) {
-        String host = extractHost(url);
-        return host != null && host.endsWith("toscrape.com");
+        return SiteUrlPolicy.isAllowed(url, SUPPORTED_DOMAINS);
     }
 
     @Override
@@ -83,13 +81,5 @@ public class BooksToScrapeTestScraper implements PriceScraperPort {
                 .bodyToMono(String.class)
                 .timeout(REQUEST_TIMEOUT)
                 .block();
-    }
-
-    private static String extractHost(String url) {
-        try {
-            return URI.create(url).getHost();
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 }
