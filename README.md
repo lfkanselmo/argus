@@ -5,7 +5,7 @@ Seguimiento de precios de MercadoLibre: consulta cada 6 horas los productos que 
 | Parte | Stack |
 |---|---|
 | [`api/`](api/) | Java 25, Spring Boot 4.1, PostgreSQL 18, Flyway, Resilience4j, Jsoup, correo con Thymeleaf; arquitectura hexagonal verificada con ArchUnit |
-| [`web/`](web/) | Angular 21 standalone con Signals y ECharts |
+| [`web/`](web/) | Angular 22 standalone con Signals y ECharts |
 
 - Arquitectura y decisiones de diseño: [docs/arquitectura.md](docs/arquitectura.md)
 - Desarrollo (requisitos, comandos, cobertura, ramas y entornos): [docs/desarrollo.md](docs/desarrollo.md)

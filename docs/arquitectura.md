@@ -33,7 +33,7 @@ src/app/features/  productos, evolución del precio de un producto y alertas
 src/app/shared/    componentes base (Button, Card, InputField, ProductCard, PriceChart)
 ```
 
-Componentes standalone con Signals, sin NgRx ni Angular Material. La URL de la API se fija en tiempo de compilación (`src/environments`).
+Componentes standalone con Signals y la detección de cambios OnPush (la predeterminada desde Angular 22, que obliga a notificar los cambios de estado con signals), sin NgRx ni Angular Material. `HttpClient` usa `fetch`, el backend predeterminado. La URL de la API se fija en tiempo de compilación (`src/environments`).
 
 ## Convenciones propias
 
