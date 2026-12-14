@@ -13,7 +13,13 @@ class SiteUrlPolicyTest {
 
     @ParameterizedTest
     @ValueSource(
-            strings = {"https://toscrape.com/libro", "https://books.toscrape.com/libro", "HTTPS://Books.ToScrape.com/"})
+            strings = {
+                "https://toscrape.com/libro",
+                "https://books.toscrape.com/libro",
+                "HTTPS://Books.ToScrape.com/",
+                "https://xn--bcher-kva.toscrape.com/libro",
+                "https://books.toscrape.com/libro?volver=@evil.com"
+            })
     void admiteHttpsEnElDominioOEnUnSubdominio(String url) {
         assertThat(SiteUrlPolicy.isAllowed(url, DOMAINS)).isTrue();
     }
@@ -27,6 +33,11 @@ class SiteUrlPolicyTest {
                 "https://books.toscrape.com:8443/libro",
                 "https://usuario@books.toscrape.com/libro",
                 "https://127.0.0.1/libro",
+                "https://[::1]/libro",
+                "https://toscrape.com./libro",
+                "https://evil.com\\@books.toscrape.com/libro",
+                "https://books.toscrape.com%40evil.com/libro",
+                "https://bücher.toscrape.com/libro",
                 "ftp://books.toscrape.com/libro",
                 "sin-host",
                 "https://sitio con espacios.com/libro"
