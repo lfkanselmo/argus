@@ -1,5 +1,6 @@
 package com.argus.infrastructure.api;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 
@@ -31,10 +32,13 @@ class ProductController {
 
     private final ProductCommandService productCommandService;
     private final PriceRecordRepository priceRecordRepository;
+    private final Clock clock;
 
-    ProductController(ProductCommandService productCommandService, PriceRecordRepository priceRecordRepository) {
+    ProductController(
+            ProductCommandService productCommandService, PriceRecordRepository priceRecordRepository, Clock clock) {
         this.productCommandService = productCommandService;
         this.priceRecordRepository = priceRecordRepository;
+        this.clock = clock;
     }
 
     @PostMapping
@@ -61,7 +65,7 @@ class ProductController {
             @RequestParam(required = false) Instant to) {
         productCommandService.findById(id);
         Instant effectiveFrom = from != null ? from : Instant.EPOCH;
-        Instant effectiveTo = to != null ? to : Instant.now();
+        Instant effectiveTo = to != null ? to : Instant.now(clock);
         return priceRecordRepository.findHistoryByProductId(id, effectiveFrom, effectiveTo).stream()
                 .map(PriceHistoryPointResponse::of)
                 .toList();

@@ -35,7 +35,7 @@ public class PriceAnalyzer {
         }
 
         BigDecimal previousPrice = previous.map(PriceRecord::price).orElse(current.price());
-        return Optional.of(PriceAlert.priceDrop(product.id(), previousPrice, current.price()));
+        return Optional.of(PriceAlert.priceDrop(product.id(), previousPrice, current.price(), current.scrapedAt()));
     }
 
     private boolean crossedTarget(Product product, Optional<PriceRecord> previous, PriceRecord current) {
