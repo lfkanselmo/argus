@@ -28,4 +28,8 @@ public record Product(
     public Product paused() {
         return new Product(id, url, name, targetPrice, siteKey, false, createdAt);
     }
+
+    public Product resumed() {
+        return new Product(id, url, name, targetPrice, siteKey, true, createdAt);
+    }
 }

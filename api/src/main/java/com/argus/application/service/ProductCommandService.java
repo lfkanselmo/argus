@@ -45,6 +45,10 @@ public class ProductCommandService {
         return productRepository.save(findById(id).paused());
     }
 
+    public Product resume(Long id) {
+        return productRepository.save(findById(id).resumed());
+    }
+
     public void delete(Long id) {
         productRepository.deleteById(id);
     }

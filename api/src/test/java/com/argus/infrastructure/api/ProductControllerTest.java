@@ -197,6 +197,17 @@ class ProductControllerTest {
     }
 
     @Test
+    void reactivaElSeguimientoDeUnProductoPausado() throws Exception {
+        long id = createProduct(new BigDecimal("20.00"));
+        mockMvc.perform(patchProduct(id, new UpdateProductRequest(null, false)));
+
+        mockMvc.perform(patchProduct(id, new UpdateProductRequest(null, true)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.targetPrice").value(20.0))
+                .andExpect(jsonPath("$.active").value(true));
+    }
+
+    @Test
     void pedirActivoUnProductoYaActivoLoDejaIgual() throws Exception {
         long id = createProduct(new BigDecimal("20.00"));
 

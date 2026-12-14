@@ -80,6 +80,9 @@ class ProductController {
         if (Boolean.FALSE.equals(request.active())) {
             product = productCommandService.pause(id);
         }
+        if (Boolean.TRUE.equals(request.active())) {
+            product = productCommandService.resume(id);
+        }
         return toResponse(product);
     }
 

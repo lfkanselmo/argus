@@ -113,6 +113,25 @@ class ProductCommandServiceTest {
     }
 
     @Test
+    void resumeGuardaElProductoReactivado() {
+        when(productRepository.findById(7L)).thenReturn(Optional.of(PRODUCT.paused()));
+        when(productRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Product resumed = service.resume(7L);
+
+        assertThat(resumed.active()).isTrue();
+        verify(productRepository).save(PRODUCT);
+    }
+
+    @Test
+    void resumeDeUnProductoInexistenteNoGuardaNada() {
+        when(productRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.resume(99L)).isInstanceOf(ProductNotFoundException.class);
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
     void deleteBorraElProductoPorSuId() {
         service.delete(7L);
 
