@@ -25,20 +25,24 @@
     </span>
   </div>
 
-  <div class="actions">
-    @if (confirmingDelete()) {
-      <span class="confirm-text">¿Eliminar también su historial y sus alertas?</span>
-      <button type="button" class="action action-danger" (click)="deleteRequested.emit()">
+  @if (confirmingDelete()) {
+    <div class="actions" role="group" [attr.aria-labelledby]="confirmQuestionId">
+      <span class="confirm-text" [id]="confirmQuestionId">
+        ¿Eliminar también su historial y sus alertas?
+      </span>
+      <button type="button" class="action action-danger" (click)="confirmDelete()">
         Sí, eliminar
       </button>
-      <button type="button" class="action" (click)="confirmingDelete.set(false)">Cancelar</button>
-    } @else {
+      <button #cancelButton type="button" class="action" (click)="cancelDelete()">Cancelar</button>
+    </div>
+  } @else {
+    <div class="actions">
       <button type="button" class="action" (click)="pauseToggle.emit()">
         {{ product().active ? 'Pausar' : 'Reactivar' }}
       </button>
-      <button type="button" class="action action-danger" (click)="confirmingDelete.set(true)">
+      <button #deleteButton type="button" class="action action-danger" (click)="askToDelete()">
         Eliminar
       </button>
-    }
-  </div>
+    </div>
+  }
 </app-card>
