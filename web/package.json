@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "NODE_OPTIONS=--no-experimental-webstorage ng test",
-    "lint": "ng lint"
+    "lint": "ng lint && prettier --check .",
+    "format": "prettier --write ."
   },
   "private": true,
   "packageManager": "npm@11.12.1",
@@ -27,6 +28,7 @@
     "@angular/cli": "^21.2.8",
     "@angular/compiler-cli": "^21.2.0",
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^4.1.11",
     "angular-eslint": "22.2.0",
     "eslint": "^10.9.0",
     "jsdom": "^28.0.0",
