@@ -95,6 +95,7 @@ class ProductCommandServiceTest {
         Product updated = service.update(7L, new UpdateProductRequest(new BigDecimal("15.00"), null));
 
         assertThat(updated).isEqualTo(PRODUCT.withTargetPrice(new BigDecimal("15.00")));
+        verify(productRepository).save(PRODUCT.withTargetPrice(new BigDecimal("15.00")));
     }
 
     @Test
@@ -105,6 +106,7 @@ class ProductCommandServiceTest {
         Product updated = service.update(7L, new UpdateProductRequest(null, true));
 
         assertThat(updated).isEqualTo(PRODUCT);
+        verify(productRepository).save(PRODUCT);
     }
 
     @Test
