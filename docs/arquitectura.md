@@ -21,7 +21,7 @@ Regla de dependencias: `infrastructure → application → domain`; `domain` sol
 Decisiones de diseño:
 
 - **Fuentes de precios intercambiables:** cada sitio es un adaptador de `PriceScraperPort` que declara qué URLs admite; `ScraperResolver` elige el adaptador por URL. Hoy hay dos: MercadoLibre (lectura del HTML) y `books.toscrape.com` (sitio de práctica, para la demo). MercadoLibre pasa a su API oficial según [0002 · API oficial de MercadoLibre](decisiones/0002-api-oficial-de-mercadolibre.md).
-- **Ciclo de consulta:** un `@Scheduled` (cada 6 horas por defecto) procesa los productos activos en hilos virtuales; el fallo de un producto no detiene el resto.
+- **Ciclo de consulta:** un `@Scheduled` (cada 6 horas por defecto) procesa los productos activos en hilos virtuales: un hilo por sitio, que recorre en serie los productos de ese sitio para que cada uno espere su turno en el limitador en vez de caducar. El fallo de un producto no detiene el resto.
 - **Resiliencia:** cada sitio tiene su limitador de peticiones, reintentos con espera exponencial y circuit breaker (Resilience4j).
 - **Alertas:** bajada del precio objetivo o caída brusca respecto al último precio válido (15 % por defecto), y aviso cuando un producto acumula varios fallos de lectura seguidos. Se guardan y se envían por correo con plantillas Thymeleaf.
 
