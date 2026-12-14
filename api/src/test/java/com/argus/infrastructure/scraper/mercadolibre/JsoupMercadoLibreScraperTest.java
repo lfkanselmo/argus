@@ -16,6 +16,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.Product;
 import com.argus.domain.model.ScrapeStatus;
+import com.argus.infrastructure.config.ScraperHttpConfig;
 import com.argus.infrastructure.resilience.ResilientHttpClient;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -39,13 +40,21 @@ class JsoupMercadoLibreScraperTest {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/con-precio", exchange -> serveFixture(exchange, "precio-meta.html"));
         server.createContext("/sin-precio", exchange -> serveFixture(exchange, "sin-precio.html"));
+        server.createContext("/redirige", exchange -> {
+            exchange.getResponseHeaders().add("Location", "/con-precio");
+            exchange.sendResponseHeaders(302, -1);
+            exchange.close();
+        });
         server.start();
         ResilientHttpClient httpClient = new ResilientHttpClient(
                 CircuitBreakerRegistry.ofDefaults(),
                 RetryRegistry.of(RetryConfig.custom().maxAttempts(1).build()),
                 RateLimiterRegistry.ofDefaults());
         scraper = new JsoupMercadoLibreScraper(
-                WebClient.builder(), new MercadoLibrePriceExtractor(), httpClient, Clock.fixed(NOW, ZoneOffset.UTC));
+                new ScraperHttpConfig().scraperWebClient(WebClient.builder()),
+                new MercadoLibrePriceExtractor(),
+                httpClient,
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @AfterEach
@@ -96,6 +105,24 @@ class JsoupMercadoLibreScraperTest {
     void rechazaUnaUrlDeOtroSitio() {
         assertThat(scraper.supports("https://books.toscrape.com/catalogue/libro_1/index.html"))
                 .isFalse();
+    }
+
+    @Test
+    void rechazaUnDominioQueSoloTerminaComoElSuyo() {
+        assertThat(scraper.supports("https://xmercadolibre.com.co/MCO-1")).isFalse();
+    }
+
+    @Test
+    void rechazaUnaUrlSinHttps() {
+        assertThat(scraper.supports("http://articulo.mercadolibre.com.co/MCO-1"))
+                .isFalse();
+    }
+
+    @Test
+    void noSigueRedireccionesYLasRegistraComoErrorDeRed() {
+        PriceRecord record = scraper.scrape(product(baseUrl() + "/redirige"));
+
+        assertThat(record.status()).isEqualTo(ScrapeStatus.NETWORK_ERROR);
     }
 
     @Test
