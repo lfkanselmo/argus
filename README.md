@@ -29,7 +29,7 @@ cp api/.env.example api/.env
 | `GET /api/v1/products/{id}` | Detalle de un producto |
 | `GET /api/v1/products/{id}/history?from=&to=` | Histórico de precios en un intervalo |
 | `PATCH /api/v1/products/{id}` | Cambia el precio objetivo o pausa el seguimiento (`active: false`) |
-| `DELETE /api/v1/products/{id}` | Deja de seguir el producto |
+| `DELETE /api/v1/products/{id}` | Deja de seguir el producto y borra su histórico de precios y sus alertas |
 | `GET /api/v1/alerts` | Alertas emitidas |
 
 Documentación OpenAPI en `http://localhost:8080/swagger-ui.html`.
