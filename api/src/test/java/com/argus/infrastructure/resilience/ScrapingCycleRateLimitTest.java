@@ -50,8 +50,8 @@ class ScrapingCycleRateLimitTest {
                         .limitRefreshPeriod(Duration.ofMillis(20))
                         .timeoutDuration(Duration.ofMillis(100))
                         .build()));
-        PriceScraperPort scraper = mock(PriceScraperPort.class);
-        when(scraper.scrape(any())).thenAnswer(invocation -> {
+        PriceScraperPort scraperQuePasaPorElLimitador = mock(PriceScraperPort.class);
+        when(scraperQuePasaPorElLimitador.scrape(any())).thenAnswer(invocation -> {
             Product product = invocation.getArgument(0);
             try {
                 httpClient.fetch(SITE, () -> "html");
@@ -61,7 +61,7 @@ class ScrapingCycleRateLimitTest {
             }
         });
         ScraperResolver scraperResolver = mock(ScraperResolver.class);
-        when(scraperResolver.resolve(anyString())).thenReturn(scraper);
+        when(scraperResolver.resolve(anyString())).thenReturn(scraperQuePasaPorElLimitador);
         ProductRepository productRepository = mock(ProductRepository.class);
         when(productRepository.findAllActive()).thenReturn(products());
         PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);

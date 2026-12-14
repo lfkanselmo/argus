@@ -41,7 +41,7 @@ public class ScrapingOrchestrator {
 
     public void runScrapingCycle() {
         var productsBySite = productRepository.findAllActive().stream().collect(groupingBy(Product::siteKey));
-        // Sitios en paralelo, pero los productos de un sitio en serie: su limitador atiende una petición por turno
+        // Sitios en paralelo, pero los productos de un sitio en serie: su limitador atiende una petición por periodo
         // y una cola más larga que su tiempo de espera descartaría productos.
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             productsBySite

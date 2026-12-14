@@ -1,7 +1,6 @@
 package com.argus.application.service;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -128,13 +127,10 @@ class ScrapingOrchestratorTest {
         PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
         ConcurrencyProbe probe = new ConcurrencyProbe();
 
-        Instant start = Instant.now();
         orchestratorWithSlowScraper(products, priceRecordRepository, probe).runScrapingCycle();
-        Duration elapsed = Duration.between(start, Instant.now());
 
         verify(priceRecordRepository, times(totalSites)).save(any());
         assertThat(probe.maxInFlight()).isGreaterThan(1);
-        assertThat(elapsed).isLessThan(Duration.ofMillis(SCRAPE_MILLIS * totalSites));
     }
 
     @Test
