@@ -15,7 +15,7 @@ Desde la raíz del repositorio:
 - Comando de formato: `make format`
 - Comando de verificación: `make verify`
 
-`make test` ejecuta `./mvnw verify` en `api/` (formato con Spotless, compilación con `-Xlint:all,-serial -Werror` y pruebas unitarias, de integración y de arquitectura) y Vitest en `web/`. `make verify` añade el lint de `web/` y su compilación de producción. En `api/`, el formato es Palantir Java Format y en `web/`, Prettier; `make format` aplica los dos. La categoría de lint excluida (`serial`) se justifica en el `pom.xml`.
+`make test` ejecuta `./mvnw verify` en `api/` (formato con Spotless, compilación con `-Xlint:all,-serial -Werror` y pruebas unitarias, de integración y de arquitectura) y Vitest en `web/`. `make verify` añade el lint (Spotless en `api/`; ESLint en `web/`) y la compilación de producción de `web/`. En `api/`, el formato es Palantir Java Format y en `web/`, Prettier; `make format` aplica los dos. La categoría de lint excluida (`serial`) se justifica en el `pom.xml`.
 
 `web/` ejecuta sus pruebas con `NODE_OPTIONS=--no-experimental-webstorage`: desde Node 25, el `localStorage` propio de Node tapa el de jsdom y queda sin definir.
 
