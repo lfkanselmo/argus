@@ -5,8 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
@@ -31,6 +30,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ScrapingOrchestratorTest {
+
+    private static final long SCRAPE_MILLIS = 20;
 
     @Test
     void unFalloInesperadoEnUnProductoNoDetieneElRestoDelLote() {
@@ -119,54 +120,88 @@ class ScrapingOrchestratorTest {
     }
 
     @Test
-    void procesaMuchosProductosEnParaleloSinPerderNinguno() throws Exception {
-        int totalProducts = 50;
-        ProductRepository productRepository = mock(ProductRepository.class);
-        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
-        ScraperResolver scraperResolver = mock(ScraperResolver.class);
-        AlertService alertService = mock(AlertService.class);
-        PriceAnalyzer priceAnalyzer = new PriceAnalyzer(BigDecimal.valueOf(15));
-
-        List<Product> products = IntStream.rangeClosed(1, totalProducts)
-                .mapToObj(id -> product((long) id))
+    void procesaEnParaleloLosProductosDeSitiosDistintos() {
+        int totalSites = 50;
+        List<Product> products = IntStream.rangeClosed(1, totalSites)
+                .mapToObj(id -> product((long) id, "sitio-" + id))
                 .toList();
-        when(productRepository.findAllActive()).thenReturn(products);
-        when(priceRecordRepository.findLatestValidByProductId(anyLong())).thenReturn(Optional.empty());
-
-        PriceScraperPort scraper = mock(PriceScraperPort.class);
-        when(scraperResolver.resolve(anyString())).thenReturn(scraper);
-        Set<String> hilosUsados = ConcurrentHashMap.newKeySet();
-        when(scraper.scrape(any())).thenAnswer(invocation -> {
-            hilosUsados.add(Thread.currentThread().toString());
-            Thread.sleep(20);
-            Product product = invocation.getArgument(0);
-            return PriceRecord.success(product.id(), BigDecimal.TEN);
-        });
-
-        ScrapingOrchestrator orchestrator = new ScrapingOrchestrator(
-                productRepository, priceRecordRepository, scraperResolver, priceAnalyzer, alertService);
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        ConcurrencyProbe probe = new ConcurrencyProbe();
 
         Instant start = Instant.now();
-        orchestrator.runScrapingCycle();
+        orchestratorWithSlowScraper(products, priceRecordRepository, probe).runScrapingCycle();
         Duration elapsed = Duration.between(start, Instant.now());
 
-        verify(priceRecordRepository, times(totalProducts)).save(any());
-        assertThat(hilosUsados)
-                .as("cada producto deberia correr en su propio hilo virtual")
-                .hasSizeGreaterThan(1);
-        assertThat(elapsed)
-                .as("50 productos en paralelo no pueden tardar como si corrieran uno por uno")
-                .isLessThan(Duration.ofMillis(20L * totalProducts));
+        verify(priceRecordRepository, times(totalSites)).save(any());
+        assertThat(probe.maxInFlight()).isGreaterThan(1);
+        assertThat(elapsed).isLessThan(Duration.ofMillis(SCRAPE_MILLIS * totalSites));
+    }
+
+    @Test
+    void procesaEnSerieLosProductosDeUnMismoSitio() {
+        List<Product> products = IntStream.rangeClosed(1, 10)
+                .mapToObj(id -> product((long) id, "mercadolibre"))
+                .toList();
+        PriceRecordRepository priceRecordRepository = mock(PriceRecordRepository.class);
+        ConcurrencyProbe probe = new ConcurrencyProbe();
+
+        orchestratorWithSlowScraper(products, priceRecordRepository, probe).runScrapingCycle();
+
+        verify(priceRecordRepository, times(products.size())).save(any());
+        assertThat(probe.maxInFlight()).isEqualTo(1);
+    }
+
+    private static ScrapingOrchestrator orchestratorWithSlowScraper(
+            List<Product> products, PriceRecordRepository priceRecordRepository, ConcurrencyProbe probe) {
+        ProductRepository productRepository = mock(ProductRepository.class);
+        when(productRepository.findAllActive()).thenReturn(products);
+        when(priceRecordRepository.findLatestValidByProductId(anyLong())).thenReturn(Optional.empty());
+        PriceScraperPort scraper = mock(PriceScraperPort.class);
+        when(scraper.scrape(any())).thenAnswer(invocation -> {
+            Product product = invocation.getArgument(0);
+            probe.run(() -> Thread.sleep(SCRAPE_MILLIS));
+            return PriceRecord.success(product.id(), BigDecimal.TEN);
+        });
+        ScraperResolver scraperResolver = mock(ScraperResolver.class);
+        when(scraperResolver.resolve(anyString())).thenReturn(scraper);
+        return new ScrapingOrchestrator(
+                productRepository,
+                priceRecordRepository,
+                scraperResolver,
+                new PriceAnalyzer(BigDecimal.valueOf(15)),
+                mock(AlertService.class));
+    }
+
+    private static final class ConcurrencyProbe {
+
+        private final AtomicInteger inFlight = new AtomicInteger();
+        private final AtomicInteger maxInFlight = new AtomicInteger();
+
+        void run(Work work) throws InterruptedException {
+            maxInFlight.accumulateAndGet(inFlight.incrementAndGet(), Math::max);
+            try {
+                work.run();
+            } finally {
+                inFlight.decrementAndGet();
+            }
+        }
+
+        int maxInFlight() {
+            return maxInFlight.get();
+        }
+    }
+
+    @FunctionalInterface
+    private interface Work {
+        void run() throws InterruptedException;
     }
 
     private Product product(Long id) {
+        return product(id, "mercadolibre");
+    }
+
+    private static Product product(Long id, String siteKey) {
         return new Product(
-                id,
-                "https://articulo.mercadolibre.cl/MLC-" + id,
-                "Producto " + id,
-                null,
-                "mercadolibre",
-                true,
-                Instant.now());
+                id, "https://articulo.mercadolibre.cl/MLC-" + id, "Producto " + id, null, siteKey, true, Instant.now());
     }
 }
