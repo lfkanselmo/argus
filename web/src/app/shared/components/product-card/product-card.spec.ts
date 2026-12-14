@@ -146,6 +146,16 @@ describe('ProductCard', () => {
     expect(element.querySelector('.confirm-text')).toBeNull();
   });
 
+  it('devuelve el foco a eliminar tras confirmar, por si el borrado falla', async () => {
+    const { element, fixture } = await renderCard(aProduct());
+    await askToDelete(fixture, element);
+
+    button(element, 'Sí, eliminar').click();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(button(element, 'Eliminar'));
+  });
+
   it('vuelve a las acciones normales si se cancela la eliminación', async () => {
     const { element, fixture } = await renderCard(aProduct());
     const deleteRequested = vi.fn();

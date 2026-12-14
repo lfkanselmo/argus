@@ -66,6 +66,7 @@ export class ProductCard {
 
   protected confirmDelete(): void {
     this.confirmingDelete.set(false);
+    this.focusAfterRender(this.deleteButton);
     this.deleteRequested.emit();
   }
 
