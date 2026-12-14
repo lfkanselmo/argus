@@ -60,6 +60,39 @@ class PriceAnalyzerTest {
     }
 
     @Test
+    void alertaSiElPrecioLlegaJustoAlObjetivoDesdeArriba() {
+        Product product = productWithTarget(new BigDecimal("400000"));
+        PriceRecord previous = PriceRecord.success(product.id(), new BigDecimal("410000"));
+        PriceRecord current = PriceRecord.success(product.id(), new BigDecimal("400000"));
+
+        Optional<?> alert = analyzer.analyze(product, Optional.of(previous), current);
+
+        assertThat(alert).isPresent();
+    }
+
+    @Test
+    void sinAlertaSiElPrecioAnteriorYaEraIgualAlObjetivo() {
+        Product product = productWithTarget(new BigDecimal("400000"));
+        PriceRecord previous = PriceRecord.success(product.id(), new BigDecimal("400000"));
+        PriceRecord current = PriceRecord.success(product.id(), new BigDecimal("399000"));
+
+        Optional<?> alert = analyzer.analyze(product, Optional.of(previous), current);
+
+        assertThat(alert).isEmpty();
+    }
+
+    @Test
+    void sinAlertaAlSubirElObjetivoPorEncimaDelPrecioQueYaHabia() {
+        Product product = productWithTarget(new BigDecimal("450000"));
+        PriceRecord previous = PriceRecord.success(product.id(), new BigDecimal("400000"));
+        PriceRecord current = PriceRecord.success(product.id(), new BigDecimal("400000"));
+
+        Optional<?> alert = analyzer.analyze(product, Optional.of(previous), current);
+
+        assertThat(alert).isEmpty();
+    }
+
+    @Test
     void sinAlertaSiElPrecioSigueSobreElObjetivoYNoHayCaidaBrusca() {
         Product product = productWithTarget(new BigDecimal("400000"));
         PriceRecord previous = PriceRecord.success(product.id(), new BigDecimal("500000"));
