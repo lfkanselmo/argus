@@ -7,5 +7,5 @@ export const routes: Routes = [
   { path: '', component: ProductsPage },
   { path: 'products/:id', component: ProductTrendPage },
   { path: 'alerts', component: AlertsPage },
-  { path: '**', redirectTo: '' }
+  { path: '**', redirectTo: '' },
 ];

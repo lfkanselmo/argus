@@ -5,7 +5,7 @@ let nextId = 0;
 @Component({
   selector: 'app-input-field',
   templateUrl: './input-field.html',
-  styleUrl: './input-field.scss'
+  styleUrl: './input-field.scss',
 })
 export class InputField {
   label = input.required<string>();

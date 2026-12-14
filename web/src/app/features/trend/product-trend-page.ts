@@ -10,7 +10,7 @@ import { PriceChart } from '../../shared/components/price-chart/price-chart';
   selector: 'app-product-trend-page',
   imports: [RouterLink, PriceChart],
   templateUrl: './product-trend-page.html',
-  styleUrl: './product-trend-page.scss'
+  styleUrl: './product-trend-page.scss',
 })
 export class ProductTrendPage {
   private readonly route = inject(ActivatedRoute);
@@ -25,7 +25,7 @@ export class ProductTrendPage {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     forkJoin({
       product: this.productService.getById(id),
-      history: this.productService.history(id)
+      history: this.productService.history(id),
     }).subscribe({
       next: ({ product, history }) => {
         this.product.set(product);
@@ -35,7 +35,7 @@ export class ProductTrendPage {
       error: () => {
         this.loadError.set('No se pudo cargar el histórico de este producto.');
         this.loading.set(false);
-      }
+      },
     });
   }
 
