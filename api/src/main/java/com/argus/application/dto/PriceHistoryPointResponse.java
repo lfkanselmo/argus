@@ -1,10 +1,10 @@
 package com.argus.application.dto;
 
-import com.argus.domain.model.PriceRecord;
-import com.argus.domain.model.ScrapeStatus;
-
 import java.math.BigDecimal;
 import java.time.Instant;
+
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.ScrapeStatus;
 
 public record PriceHistoryPointResponse(BigDecimal price, ScrapeStatus status, Instant scrapedAt) {
 

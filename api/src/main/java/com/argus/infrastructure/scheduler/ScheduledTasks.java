@@ -1,12 +1,13 @@
 package com.argus.infrastructure.scheduler;
 
-import com.argus.application.service.ScrapingOrchestrator;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.util.concurrent.atomic.AtomicBoolean;
+import com.argus.application.service.ScrapingOrchestrator;
 
 @Component
 class ScheduledTasks {

@@ -5,8 +5,7 @@ import java.util.Optional;
 
 public final class PriceTextParser {
 
-    private PriceTextParser() {
-    }
+    private PriceTextParser() {}
 
     public static Optional<BigDecimal> parse(String rawValue) {
         String digitsAndSeparators = rawValue.replaceAll("[^0-9.,]", "");

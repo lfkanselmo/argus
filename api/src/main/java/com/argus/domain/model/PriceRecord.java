@@ -4,13 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Objects;
 
-public record PriceRecord(
-        Long id,
-        Long productId,
-        BigDecimal price,
-        ScrapeStatus status,
-        Instant scrapedAt
-) {
+public record PriceRecord(Long id, Long productId, BigDecimal price, ScrapeStatus status, Instant scrapedAt) {
 
     public PriceRecord {
         Objects.requireNonNull(productId, "productId no puede ser nulo");

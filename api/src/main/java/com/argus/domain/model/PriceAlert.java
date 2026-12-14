@@ -10,8 +10,7 @@ public record PriceAlert(
         AlertReason reason,
         BigDecimal previousPrice,
         BigDecimal newPrice,
-        Instant triggeredAt
-) {
+        Instant triggeredAt) {
 
     public PriceAlert {
         Objects.requireNonNull(productId, "productId no puede ser nulo");

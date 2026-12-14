@@ -1,10 +1,10 @@
 package com.argus.infrastructure.notification;
 
-import com.argus.domain.model.PriceRecord;
-import com.argus.domain.model.Product;
-import com.argus.domain.port.NotificationPort;
+import java.nio.charset.StandardCharsets;
+
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,7 +14,9 @@ import org.springframework.stereotype.Component;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.nio.charset.StandardCharsets;
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.Product;
+import com.argus.domain.port.NotificationPort;
 
 @Component
 public class EmailNotifier implements NotificationPort {
@@ -26,9 +28,11 @@ public class EmailNotifier implements NotificationPort {
     private final String recipient;
     private final String sender;
 
-    public EmailNotifier(JavaMailSender mailSender, TemplateEngine templateEngine,
-                          @Value("${argus.alert.recipient}") String recipient,
-                          @Value("${argus.alert.sender}") String sender) {
+    public EmailNotifier(
+            JavaMailSender mailSender,
+            TemplateEngine templateEngine,
+            @Value("${argus.alert.recipient}") String recipient,
+            @Value("${argus.alert.sender}") String sender) {
         this.mailSender = mailSender;
         this.templateEngine = templateEngine;
         this.recipient = recipient;

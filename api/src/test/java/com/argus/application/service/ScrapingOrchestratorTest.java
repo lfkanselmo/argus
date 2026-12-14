@@ -1,13 +1,5 @@
 package com.argus.application.service;
 
-import com.argus.domain.model.PriceRecord;
-import com.argus.domain.model.Product;
-import com.argus.domain.model.ScrapeStatus;
-import com.argus.domain.port.PriceRecordRepository;
-import com.argus.domain.port.PriceScraperPort;
-import com.argus.domain.port.ProductRepository;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
@@ -16,6 +8,15 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
+
+import org.junit.jupiter.api.Test;
+
+import com.argus.domain.model.PriceRecord;
+import com.argus.domain.model.Product;
+import com.argus.domain.model.ScrapeStatus;
+import com.argus.domain.port.PriceRecordRepository;
+import com.argus.domain.port.PriceScraperPort;
+import com.argus.domain.port.ProductRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -58,7 +59,8 @@ class ScrapingOrchestratorTest {
 
         verify(priceRecordRepository).save(argThat(record -> record.productId().equals(1L)));
         verify(priceRecordRepository).save(argThat(record -> record.productId().equals(3L)));
-        verify(priceRecordRepository, never()).save(argThat(record -> record.productId().equals(2L)));
+        verify(priceRecordRepository, never())
+                .save(argThat(record -> record.productId().equals(2L)));
     }
 
     @Test
@@ -69,8 +71,14 @@ class ScrapingOrchestratorTest {
         AlertService alertService = mock(AlertService.class);
         PriceAnalyzer priceAnalyzer = new PriceAnalyzer(BigDecimal.valueOf(15));
 
-        Product tracked = new Product(1L, "https://articulo.mercadolibre.cl/MLC-1", "Producto",
-                new BigDecimal("400000"), "mercadolibre", true, Instant.now());
+        Product tracked = new Product(
+                1L,
+                "https://articulo.mercadolibre.cl/MLC-1",
+                "Producto",
+                new BigDecimal("400000"),
+                "mercadolibre",
+                true,
+                Instant.now());
         when(productRepository.findAllActive()).thenReturn(List.of(tracked));
         when(priceRecordRepository.findLatestValidByProductId(1L)).thenReturn(Optional.empty());
 
@@ -143,14 +151,22 @@ class ScrapingOrchestratorTest {
         Duration elapsed = Duration.between(start, Instant.now());
 
         verify(priceRecordRepository, times(totalProducts)).save(any());
-        assertThat(hilosUsados).as("cada producto deberia correr en su propio hilo virtual").hasSizeGreaterThan(1);
+        assertThat(hilosUsados)
+                .as("cada producto deberia correr en su propio hilo virtual")
+                .hasSizeGreaterThan(1);
         assertThat(elapsed)
                 .as("50 productos en paralelo no pueden tardar como si corrieran uno por uno")
                 .isLessThan(Duration.ofMillis(20L * totalProducts));
     }
 
     private Product product(Long id) {
-        return new Product(id, "https://articulo.mercadolibre.cl/MLC-" + id, "Producto " + id,
-                null, "mercadolibre", true, Instant.now());
+        return new Product(
+                id,
+                "https://articulo.mercadolibre.cl/MLC-" + id,
+                "Producto " + id,
+                null,
+                "mercadolibre",
+                true,
+                Instant.now());
     }
 }

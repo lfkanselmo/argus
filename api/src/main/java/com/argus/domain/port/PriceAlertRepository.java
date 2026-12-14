@@ -1,8 +1,8 @@
 package com.argus.domain.port;
 
-import com.argus.domain.model.PriceAlert;
-
 import java.util.List;
+
+import com.argus.domain.model.PriceAlert;
 
 public interface PriceAlertRepository {
 

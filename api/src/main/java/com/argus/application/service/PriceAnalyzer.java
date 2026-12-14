@@ -1,15 +1,16 @@
 package com.argus.application.service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import com.argus.domain.model.PriceAlert;
 import com.argus.domain.model.PriceRecord;
 import com.argus.domain.model.Product;
 import com.argus.domain.model.ScrapeStatus;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Optional;
 
 @Component
 public class PriceAnalyzer {
@@ -26,7 +27,8 @@ public class PriceAnalyzer {
         }
 
         boolean belowTarget = isBelowTarget(product, current.price());
-        boolean suddenDrop = previous.map(record -> isSuddenDrop(record.price(), current.price())).orElse(false);
+        boolean suddenDrop = previous.map(record -> isSuddenDrop(record.price(), current.price()))
+                .orElse(false);
 
         if (!belowTarget && !suddenDrop) {
             return Optional.empty();
@@ -44,7 +46,8 @@ public class PriceAnalyzer {
         if (previousPrice.signum() <= 0) {
             return false;
         }
-        BigDecimal dropPercent = previousPrice.subtract(currentPrice)
+        BigDecimal dropPercent = previousPrice
+                .subtract(currentPrice)
                 .divide(previousPrice, 4, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(100));
         return dropPercent.compareTo(dropThresholdPercent) >= 0;

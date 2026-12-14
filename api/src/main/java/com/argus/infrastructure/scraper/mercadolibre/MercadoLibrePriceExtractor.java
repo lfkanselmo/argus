@@ -1,16 +1,17 @@
 package com.argus.infrastructure.scraper.mercadolibre;
 
-import com.argus.infrastructure.scraper.PriceTextParser;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.springframework.stereotype.Component;
+
+import com.argus.infrastructure.scraper.PriceTextParser;
 
 @Component
 public class MercadoLibrePriceExtractor {
@@ -20,8 +21,7 @@ public class MercadoLibrePriceExtractor {
     private final List<Function<Document, Optional<String>>> candidates = List.of(
             doc -> attribute(doc, "meta[itemprop=price]", "content"),
             MercadoLibrePriceExtractor::jsonLdPrice,
-            doc -> text(doc, ".ui-pdp-price__second-line .andes-money-amount__fraction")
-    );
+            doc -> text(doc, ".ui-pdp-price__second-line .andes-money-amount__fraction"));
 
     public Optional<BigDecimal> extractPrice(Document document) {
         return candidates.stream()

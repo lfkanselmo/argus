@@ -1,9 +1,10 @@
 package com.argus.architecture;
 
+import org.junit.jupiter.api.Test;
+
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
-import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -15,8 +16,10 @@ class HexagonalArchitectureTest {
     @Test
     void elDominioNoDependeDeApplicationNiInfrastructure() {
         ArchRule rule = noClasses()
-                .that().resideInAPackage("com.argus.domain..")
-                .should().dependOnClassesThat()
+                .that()
+                .resideInAPackage("com.argus.domain..")
+                .should()
+                .dependOnClassesThat()
                 .resideInAnyPackage("com.argus.application..", "com.argus.infrastructure..");
 
         rule.check(CLASSES);
@@ -25,8 +28,10 @@ class HexagonalArchitectureTest {
     @Test
     void applicationNoDependeDeInfrastructure() {
         ArchRule rule = noClasses()
-                .that().resideInAPackage("com.argus.application..")
-                .should().dependOnClassesThat()
+                .that()
+                .resideInAPackage("com.argus.application..")
+                .should()
+                .dependOnClassesThat()
                 .resideInAPackage("com.argus.infrastructure..");
 
         rule.check(CLASSES);
@@ -35,8 +40,10 @@ class HexagonalArchitectureTest {
     @Test
     void losPuertosSonInterfaces() {
         ArchRule rule = classes()
-                .that().resideInAPackage("com.argus.domain.port..")
-                .should().beInterfaces();
+                .that()
+                .resideInAPackage("com.argus.domain.port..")
+                .should()
+                .beInterfaces();
 
         rule.check(CLASSES);
     }
