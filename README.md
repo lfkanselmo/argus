@@ -32,7 +32,9 @@ cp api/.env.example api/.env
 | `DELETE /api/v1/products/{id}` | Deja de seguir el producto y borra su histórico de precios y sus alertas |
 | `GET /api/v1/alerts` | Alertas emitidas |
 
-Documentación OpenAPI en `http://localhost:8080/swagger-ui.html`.
+Documentación OpenAPI en `http://localhost:8080/swagger-ui.html` cuando `API_DOCS_ENABLED=true` (activado en `api/.env.example`, desactivado por defecto).
+
+La API no tiene autenticación: es una herramienta de uso personal. Mantenla en local o detrás de un proxy con autenticación; no la expongas directamente a internet.
 
 ## Licencia
 

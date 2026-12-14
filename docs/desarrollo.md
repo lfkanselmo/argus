@@ -27,7 +27,7 @@ Desde la raíz del repositorio:
 | API | 8080 | lee `api/.env` (copia de `api/.env.example`) |
 | Web | 4200 | apunta a `http://localhost:8080/api/v1` |
 
-Variables de la API (`api/.env.example`): conexión a la base de datos, servidor de correo (`MAIL_*`), remitente y destinatario de las alertas, frecuencia de consulta (`SCRAPING_CRON`), pausa mínima entre peticiones a un sitio, umbrales de alerta y `CORS_ORIGINS`.
+Variables de la API (`api/.env.example`): conexión a la base de datos, servidor de correo (`MAIL_*`), remitente y destinatario de las alertas, frecuencia de consulta (`SCRAPING_CRON`), pausa mínima entre peticiones a un sitio, umbrales de alerta, `CORS_ORIGINS` (orígenes separados por comas) y `API_DOCS_ENABLED`. `DB_PASSWORD` no tiene valor por defecto: la API no arranca sin ella. Actuator solo publica `health`, y la documentación OpenAPI está desactivada por defecto; `api/.env.example` la activa para desarrollo local.
 
 Imágenes Docker: `api/docker/Dockerfile` y `web/docker/Dockerfile` (Nginx; la URL de la API llega con el build arg `API_BASE_URL`).
 
