@@ -201,6 +201,15 @@ class ProductControllerTest {
     }
 
     @Test
+    void rechazaConPeticionInvalidaUnPrecioObjetivoCeroAlActualizar() throws Exception {
+        long id = createProduct(null);
+
+        mockMvc.perform(patchProduct(id, new UpdateProductRequest(BigDecimal.ZERO, null)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("targetPrice: ")));
+    }
+
+    @Test
     void actualizarUnProductoInexistenteDevuelve404() throws Exception {
         mockMvc.perform(patchProduct(MISSING_ID, new UpdateProductRequest(BigDecimal.TEN, null)))
                 .andExpect(status().isNotFound());

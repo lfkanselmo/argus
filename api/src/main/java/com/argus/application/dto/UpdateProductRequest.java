@@ -2,4 +2,7 @@ package com.argus.application.dto;
 
 import java.math.BigDecimal;
 
-public record UpdateProductRequest(BigDecimal targetPrice, Boolean active) {}
+import jakarta.validation.constraints.DecimalMin;
+
+public record UpdateProductRequest(
+        @DecimalMin(value = "0.01") BigDecimal targetPrice, Boolean active) {}
