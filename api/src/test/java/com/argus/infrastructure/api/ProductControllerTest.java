@@ -103,6 +103,29 @@ class ProductControllerTest {
     }
 
     @Test
+    void rechazaUnaUrlDemasiadoLarga() throws Exception {
+        String longUrl = "https://books.toscrape.com/" + "a".repeat(2048);
+        CreateProductRequest request = new CreateProductRequest(longUrl, null, null);
+
+        mockMvc.perform(post(PRODUCTS)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("url: ")));
+    }
+
+    @Test
+    void rechazaUnNombreQueNoCabeEnLaBaseDeDatos() throws Exception {
+        CreateProductRequest request = new CreateProductRequest(URL, "n".repeat(256), null);
+
+        mockMvc.perform(post(PRODUCTS)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("name: ")));
+    }
+
+    @Test
     void devuelve404SiElProductoNoExiste() throws Exception {
         mockMvc.perform(get(PRODUCTS + "/" + MISSING_ID)).andExpect(status().isNotFound());
     }
